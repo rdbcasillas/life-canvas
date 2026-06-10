@@ -631,12 +631,8 @@ const Sound = {
 /* ============================================================
    TIME OF DAY
 ============================================================ */
-function dayPhase() {  // 0..1 across palettes
-  const h = new Date().getHours() + new Date().getMinutes() / 60;
-  if (h >= 6 && h < 9)   return { name: 'dawn',  sky: 0x9fb9d6, hor: 0xf2cda4, fog: 0xe8d8c0, sun: 0xffd9a8, amb: 0.75, fireflies: 0 };
-  if (h >= 9 && h < 17)  return { name: 'day',   sky: 0x8ec5d6, hor: 0xeef2da, fog: 0xdde8d8, sun: 0xfff2d8, amb: 0.95, fireflies: 0 };
-  if (h >= 17 && h < 20) return { name: 'dusk',  sky: 0x6d6f9e, hor: 0xf0a868, fog: 0xc9a890, sun: 0xffb070, amb: 0.6,  fireflies: 0.7 };
-  return                        { name: 'night', sky: 0x1c2440, hor: 0x47557a, fog: 0x2a3450, sun: 0xb8c8e8, amb: 0.34, fireflies: 1 };
+function dayPhase() {  // locked to a bright, sunny afternoon
+  return { name: 'day', sky: 0x8ed2e8, hor: 0xf2f5dc, fog: 0xe2eedd, sun: 0xfff4da, amb: 1.05, fireflies: 0 };
 }
 function isNightNow() { const n = dayPhase().name; return n === 'night' || n === 'dusk'; }
 
@@ -804,7 +800,7 @@ scene.background = new THREE.Color(PHASE.sky);
 // Lights
 const hemi = new THREE.HemisphereLight(PHASE.sky, 0x55683f, PHASE.amb);
 scene.add(hemi);
-const sun = new THREE.DirectionalLight(PHASE.sun, PHASE.name === 'night' ? 0.35 : 1.15);
+const sun = new THREE.DirectionalLight(PHASE.sun, 1.35);
 sun.position.set(14, 20, 8);
 scene.add(sun);
 

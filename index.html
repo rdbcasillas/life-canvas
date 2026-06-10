@@ -3,20 +3,20 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>The Study · Project Wall</title>
+<title>The Garden · Tend Your Projects</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=IM+Fell+English:ital@0;1&family=Crimson+Pro:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Karla:wght@400;500;600&family=Gochi+Hand&display=swap" rel="stylesheet">
 <style>
   :root {
-    --paper: #f0e6cf;
-    --paper-dim: #c9bda0;
-    --ink: #3b2f24;
-    --wood: rgba(46, 34, 24, 0.88);
-    --wood-border: rgba(196, 164, 110, 0.35);
-    --accent: #c0392b;
-    --gold: #d9a441;
-    --text: #e8dcc2;
-    --text-dim: #9a8b6f;
+    --cream: #faf6ec;
+    --linen: rgba(252, 249, 240, 0.92);
+    --linen-border: rgba(122, 110, 84, 0.25);
+    --ink: #3c4434;
+    --ink-dim: #84846e;
+    --moss: #5a7d4a;
+    --terracotta: #c06b4a;
+    --gold: #c9a24b;
+    --petal: #d77fa0;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -24,71 +24,83 @@
   html, body {
     height: 100%;
     overflow: hidden;
-    background: #120d08;
-    font-family: 'Crimson Pro', serif;
-    color: var(--text);
+    background: #b8cfd8;
+    font-family: 'Karla', sans-serif;
+    color: var(--ink);
     user-select: none;
   }
 
   #scene { position: fixed; inset: 0; z-index: 0; cursor: grab; }
   #scene.dragging { cursor: grabbing; }
-  #scene.over-card { cursor: pointer; }
+  #scene.over-plant { cursor: pointer; }
 
   /* ---------- Boot ---------- */
   #boot {
     position: fixed; inset: 0; z-index: 100;
-    background: radial-gradient(ellipse at 50% 60%, #241a10, #0c0805);
+    background: linear-gradient(180deg, #cfe3d8 0%, #f4eed9 100%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    gap: 22px; cursor: pointer;
-    transition: opacity 1.4s ease, visibility 1.4s;
+    gap: 18px; cursor: pointer;
+    transition: opacity 1.6s ease, visibility 1.6s;
   }
   #boot.hidden { opacity: 0; visibility: hidden; }
   #boot h1 {
-    font-family: 'IM Fell English', serif;
-    font-size: clamp(42px, 7vw, 84px);
+    font-family: 'Fraunces', serif;
+    font-size: clamp(44px, 7vw, 88px);
     font-weight: 400;
-    letter-spacing: 0.12em;
-    color: var(--paper);
-    text-shadow: 0 0 30px rgba(217, 164, 65, 0.35);
+    letter-spacing: 0.06em;
+    color: #46523c;
   }
   #boot p {
-    font-family: 'IM Fell English', serif;
+    font-family: 'Fraunces', serif;
     font-style: italic;
     font-size: 17px;
-    letter-spacing: 0.25em;
-    color: var(--text-dim);
-    animation: pulseDim 2.6s ease-in-out infinite;
+    letter-spacing: 0.3em;
+    color: #84907a;
+    animation: pulseDim 3s ease-in-out infinite;
   }
-  @keyframes pulseDim { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
-  #boot .flame {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--gold);
-    box-shadow: 0 0 24px 10px rgba(217,164,65,0.5);
-    animation: flicker 1.8s ease-in-out infinite;
+  @keyframes pulseDim { 0%,100% { opacity: 0.45; } 50% { opacity: 1; } }
+  #boot .seed {
+    width: 14px; height: 18px;
+    background: #6b5537;
+    border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+    position: relative;
+    animation: sway 3s ease-in-out infinite;
   }
-  @keyframes flicker {
-    0%,100% { transform: scale(1); opacity: 0.9; }
-    30% { transform: scale(1.25); opacity: 1; }
-    60% { transform: scale(0.85); opacity: 0.7; }
+  #boot .seed::after {
+    content: '';
+    position: absolute;
+    left: 5px; top: -16px;
+    width: 4px; height: 18px;
+    background: var(--moss);
+    border-radius: 4px;
   }
+  #boot .seed::before {
+    content: '';
+    position: absolute;
+    left: -7px; top: -16px;
+    width: 13px; height: 9px;
+    background: #76a05c;
+    border-radius: 80% 20% 80% 20%;
+  }
+  @keyframes sway { 0%,100% { transform: rotate(-4deg); } 50% { transform: rotate(5deg); } }
 
   /* ---------- HUD ---------- */
   #hud {
     position: fixed; inset: 0; z-index: 10;
     pointer-events: none;
     opacity: 0;
-    transition: opacity 1.6s ease 0.5s;
+    transition: opacity 1.8s ease 0.5s;
   }
   #hud.live { opacity: 1; }
   #hud > * { pointer-events: auto; }
 
-  .wooden {
-    background: var(--wood);
-    border: 1px solid var(--wood-border);
-    border-radius: 10px;
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    box-shadow: 0 8px 30px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,235,190,0.06);
+  .linen {
+    background: var(--linen);
+    border: 1px solid var(--linen-border);
+    border-radius: 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 36px rgba(70, 80, 50, 0.16);
   }
 
   /* ---------- Top bar ---------- */
@@ -98,101 +110,101 @@
     padding: 12px 20px;
   }
   #logo {
-    font-family: 'IM Fell English', serif;
+    font-family: 'Fraunces', serif;
     font-size: 21px;
-    letter-spacing: 0.18em;
-    color: var(--paper);
+    letter-spacing: 0.1em;
+    color: #46523c;
   }
-  #clock { font-size: 14px; letter-spacing: 0.12em; color: var(--text-dim); font-style: italic; }
+  #clock { font-size: 13px; letter-spacing: 0.1em; color: var(--ink-dim); }
   #topbar .spacer { flex: 1; }
 
   #proj-input {
-    background: rgba(20, 14, 8, 0.7);
-    border: 1px solid var(--wood-border);
-    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid var(--linen-border);
+    border-radius: 10px;
     padding: 9px 14px;
-    width: 250px;
-    color: var(--text);
-    font-family: 'Crimson Pro', serif;
-    font-size: 15px;
+    width: 240px;
+    color: var(--ink);
+    font-family: 'Karla', sans-serif;
+    font-size: 14px;
     outline: none;
     transition: all 0.25s;
   }
-  #proj-input::placeholder { color: var(--text-dim); font-style: italic; }
-  #proj-input:focus { border-color: var(--gold); box-shadow: 0 0 14px rgba(217,164,65,0.2); }
+  #proj-input::placeholder { color: var(--ink-dim); font-style: italic; }
+  #proj-input:focus { border-color: var(--moss); box-shadow: 0 0 0 3px rgba(90,125,74,0.12); }
 
   .tbtn {
-    background: rgba(217,164,65,0.08);
-    border: 1px solid var(--wood-border);
-    color: var(--text);
-    border-radius: 8px;
+    background: rgba(90, 125, 74, 0.08);
+    border: 1px solid var(--linen-border);
+    color: var(--ink);
+    border-radius: 10px;
     padding: 8px 14px;
-    font-family: 'Crimson Pro', serif;
-    font-size: 14px;
-    letter-spacing: 0.08em;
+    font-family: 'Karla', sans-serif;
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
     cursor: pointer;
     transition: all 0.25s;
     white-space: nowrap;
   }
-  .tbtn:hover { background: rgba(217,164,65,0.18); box-shadow: 0 0 14px rgba(217,164,65,0.18); }
+  .tbtn:hover { background: rgba(90, 125, 74, 0.16); }
   .tbtn.active {
-    background: rgba(192,57,43,0.25);
-    border-color: var(--accent);
-    color: #f0b9b1;
-    box-shadow: 0 0 16px rgba(192,57,43,0.3);
+    background: rgba(90, 125, 74, 0.22);
+    border-color: var(--moss);
+    color: var(--moss);
+    box-shadow: 0 0 0 3px rgba(90,125,74,0.12);
   }
-  .tbtn.off { color: var(--text-dim); }
+  .tbtn.off { color: var(--ink-dim); }
 
-  /* ---------- Hint ---------- */
   #hint {
     position: absolute; bottom: 16px; left: 50%; transform: translateX(-50%);
-    font-size: 13px; font-style: italic; letter-spacing: 0.1em;
-    color: var(--text-dim);
+    font-size: 12.5px; font-style: italic; letter-spacing: 0.06em;
+    color: var(--ink-dim);
     padding: 8px 22px;
     white-space: nowrap;
   }
 
   /* ---------- Project panel ---------- */
   #panel {
-    position: absolute; top: 78px; right: 16px; bottom: 60px;
+    position: absolute; top: 78px; right: 16px; bottom: 56px;
     width: 360px;
     display: none;
     flex-direction: column;
-    padding: 20px;
+    padding: 22px;
   }
   #panel.open { display: flex; }
 
   #p-name {
-    font-family: 'Caveat', cursive;
-    font-size: 32px;
-    color: var(--paper);
+    font-family: 'Fraunces', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: #3c4434;
     outline: none;
     border-radius: 6px;
     padding: 0 6px;
     margin: 0 -6px 2px;
     cursor: text;
   }
-  #p-name:focus { background: rgba(255,235,190,0.07); }
+  #p-name:focus { background: rgba(90,125,74,0.08); }
   #p-meta {
-    font-size: 12.5px; font-style: italic; letter-spacing: 0.08em;
-    color: var(--text-dim); margin-bottom: 12px;
+    font-size: 12px; letter-spacing: 0.06em;
+    color: var(--ink-dim); margin-bottom: 12px;
   }
   .p-actions { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
   .mini-btn {
-    background: rgba(255,235,190,0.05);
-    border: 1px solid var(--wood-border);
-    color: var(--text-dim);
-    border-radius: 7px;
+    background: rgba(60, 68, 52, 0.04);
+    border: 1px solid var(--linen-border);
+    color: var(--ink-dim);
+    border-radius: 8px;
     padding: 5px 11px;
-    font-family: 'Crimson Pro', serif;
-    font-size: 12.5px;
-    letter-spacing: 0.06em;
+    font-family: 'Karla', sans-serif;
+    font-size: 12px;
     cursor: pointer;
     transition: all 0.25s;
   }
-  .mini-btn:hover { color: var(--text); border-color: rgba(217,164,65,0.5); }
-  .mini-btn.danger:hover { color: #e98a7c; border-color: rgba(192,57,43,0.6); }
-  .mini-btn.confirm { color: #e98a7c; border-color: var(--accent); background: rgba(192,57,43,0.15); }
+  .mini-btn:hover { color: var(--ink); border-color: var(--moss); }
+  .mini-btn.danger:hover { color: var(--terracotta); border-color: var(--terracotta); }
+  .mini-btn.confirm { color: #fff; background: var(--terracotta); border-color: var(--terracotta); }
 
   #task-list {
     flex: 1; overflow-y: auto; min-height: 0;
@@ -201,128 +213,143 @@
   }
   #task-list::-webkit-scrollbar, #drawer-list::-webkit-scrollbar { width: 4px; }
   #task-list::-webkit-scrollbar-thumb, #drawer-list::-webkit-scrollbar-thumb {
-    background: rgba(217,164,65,0.3); border-radius: 2px;
+    background: rgba(90,125,74,0.35); border-radius: 2px;
   }
 
   .task {
-    border-radius: 8px;
-    background: rgba(255,235,190,0.045);
-    border: 1px solid rgba(255,235,190,0.05);
+    border-radius: 10px;
+    background: rgba(90, 125, 74, 0.05);
+    border: 1px solid rgba(90, 125, 74, 0.07);
     padding: 9px 11px;
     transition: all 0.3s;
     animation: taskIn 0.35s ease;
   }
   @keyframes taskIn { from { opacity: 0; transform: translateY(8px); } }
-  .task.done { opacity: 0.45; }
+  .task.done { opacity: 0.5; }
   .task.done .ttext { text-decoration: line-through; }
   .task-row { display: flex; align-items: center; gap: 11px; }
 
   .check {
     width: 19px; height: 19px;
-    border: 1.5px solid var(--gold);
-    border-radius: 4px;
+    border: 1.5px solid var(--moss);
+    border-radius: 50%;
     cursor: pointer; flex-shrink: 0;
     transition: all 0.25s;
     display: grid; place-items: center;
-    font-size: 13px; color: #1c1209;
+    font-size: 12px; color: #fff;
   }
-  .check:hover { box-shadow: 0 0 10px rgba(217,164,65,0.4); }
-  .task.done .check { background: var(--gold); }
+  .check:hover { box-shadow: 0 0 0 4px rgba(90,125,74,0.15); }
+  .task.done .check { background: var(--moss); }
 
   .ttext {
-    flex: 1; font-size: 16px; outline: none; border-radius: 4px; cursor: text;
-    color: var(--text);
+    flex: 1; font-size: 14.5px; outline: none; border-radius: 4px; cursor: text;
+    color: var(--ink); line-height: 1.35;
   }
-  .ttext:focus { background: rgba(255,235,190,0.07); padding: 0 4px; }
+  .ttext:focus { background: rgba(90,125,74,0.08); padding: 0 4px; }
   .task-icons { display: flex; gap: 2px; opacity: 0; transition: opacity 0.2s; }
   .task:hover .task-icons { opacity: 1; }
   .tico {
-    background: none; border: none; color: var(--text-dim);
-    font-size: 14px; cursor: pointer; padding: 2px 5px;
+    background: none; border: none; color: var(--ink-dim);
+    font-size: 13px; cursor: pointer; padding: 2px 5px;
     transition: color 0.2s;
   }
-  .tico:hover { color: var(--gold); }
-  .tico.del:hover { color: #e98a7c; }
+  .tico:hover { color: var(--moss); }
+  .tico.del:hover { color: var(--terracotta); }
 
   .task-tags { display: flex; gap: 4px; margin-top: 5px; margin-left: 30px; flex-wrap: wrap; }
   .tag-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 3px; }
   .link-chips { display: none; gap: 5px; margin-top: 7px; margin-left: 30px; flex-wrap: wrap; }
   .link-chips.open { display: flex; }
   .chip {
-    font-size: 12px; padding: 3px 10px; border-radius: 20px;
-    border: 1px solid var(--wood-border); color: var(--text-dim);
+    font-size: 11.5px; padding: 3px 10px; border-radius: 20px;
+    border: 1px solid var(--linen-border); color: var(--ink-dim);
     cursor: pointer; transition: all 0.2s; background: none;
-    font-family: 'Crimson Pro', serif;
+    font-family: 'Karla', sans-serif;
   }
-  .chip.on { color: var(--ink); font-weight: 600; }
+  .chip.on { color: #fff; font-weight: 600; }
 
   .add-row { display: flex; gap: 7px; margin-top: 12px; }
   .add-row input {
     flex: 1; min-width: 0;
-    background: rgba(20, 14, 8, 0.7);
-    border: 1px solid var(--wood-border);
-    border-radius: 8px;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid var(--linen-border);
+    border-radius: 10px;
     padding: 9px 13px;
-    color: var(--text);
-    font-family: 'Crimson Pro', serif;
-    font-size: 15px;
+    color: var(--ink);
+    font-family: 'Karla', sans-serif;
+    font-size: 14px;
     outline: none;
   }
-  .add-row input::placeholder { color: var(--text-dim); font-style: italic; }
-  .add-row input:focus { border-color: var(--gold); }
+  .add-row input::placeholder { color: var(--ink-dim); font-style: italic; }
+  .add-row input:focus { border-color: var(--moss); }
   .add-row button {
-    background: rgba(217,164,65,0.14);
-    border: 1px solid var(--wood-border);
-    color: var(--gold);
-    border-radius: 8px; width: 40px; font-size: 20px;
+    background: var(--moss);
+    border: none;
+    color: #fff;
+    border-radius: 10px; width: 40px; font-size: 19px;
     cursor: pointer; transition: all 0.25s; flex-shrink: 0;
   }
-  .add-row button:hover { background: rgba(217,164,65,0.28); }
+  .add-row button:hover { background: #4a6b3c; }
 
   #panel-close {
     position: absolute; top: 12px; right: 14px;
-    background: none; border: none; color: var(--text-dim);
-    font-size: 18px; cursor: pointer;
+    background: none; border: none; color: var(--ink-dim);
+    font-size: 17px; cursor: pointer;
   }
-  #panel-close:hover { color: var(--text); }
+  #panel-close:hover { color: var(--ink); }
 
-  /* ---------- Archive drawer ---------- */
+  /* growth meter */
+  #growth-wrap { margin-bottom: 14px; }
+  #growth-bar {
+    height: 6px; border-radius: 3px;
+    background: rgba(90,125,74,0.15);
+    overflow: hidden;
+  }
+  #growth-bar i {
+    display: block; height: 100%;
+    background: linear-gradient(90deg, var(--moss), #8fb86e);
+    transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  #growth-lbl { font-size: 11px; color: var(--ink-dim); margin-top: 4px; letter-spacing: 0.08em; }
+
+  /* ---------- Pressed flowers (archive) ---------- */
   #drawer {
     position: absolute; top: 78px; left: 16px;
-    width: 300px; max-height: 60vh;
+    width: 310px; max-height: 60vh;
     display: none; flex-direction: column;
-    padding: 18px;
+    padding: 20px;
   }
   #drawer.open { display: flex; }
   #drawer h3 {
-    font-family: 'IM Fell English', serif; font-weight: 400;
-    font-size: 16px; letter-spacing: 0.15em; color: var(--paper);
+    font-family: 'Fraunces', serif; font-weight: 600;
+    font-size: 17px; letter-spacing: 0.06em; color: #46523c;
     margin-bottom: 12px;
   }
   #drawer-list { overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
   .arch-item {
     display: flex; align-items: center; gap: 8px;
-    padding: 9px 11px; border-radius: 8px;
-    background: rgba(255,235,190,0.04);
+    padding: 9px 11px; border-radius: 10px;
+    background: rgba(90,125,74,0.06);
   }
-  .arch-item .aname { flex: 1; font-size: 15px; color: var(--text-dim); font-style: italic; }
-  #drawer .empty { color: var(--text-dim); font-style: italic; font-size: 14px; text-align: center; padding: 14px; }
+  .arch-item .aname { flex: 1; font-size: 14px; color: var(--ink-dim); font-style: italic; }
+  #drawer .empty { color: var(--ink-dim); font-style: italic; font-size: 13.5px; text-align: center; padding: 14px; }
 
   /* ---------- Toast ---------- */
   #toast {
-    position: fixed; bottom: 60px; left: 50%;
+    position: fixed; bottom: 58px; left: 50%;
     transform: translate(-50%, 90px);
     z-index: 50; padding: 11px 26px;
-    font-family: 'IM Fell English', serif;
-    font-size: 15px; font-style: italic; letter-spacing: 0.12em;
-    color: var(--gold);
+    font-family: 'Fraunces', serif;
+    font-style: italic;
+    font-size: 15px; letter-spacing: 0.08em;
+    color: var(--moss);
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
     pointer-events: none;
   }
   #toast.show { transform: translate(-50%, 0); }
 
   @media (max-width: 760px) {
-    #proj-input { width: 130px; }
+    #proj-input { width: 120px; }
     #panel { width: calc(100vw - 32px); }
     #hint { display: none; }
   }
@@ -333,69 +360,78 @@
 <canvas id="scene"></canvas>
 
 <div id="boot">
-  <div class="flame"></div>
-  <h1>The Study</h1>
-  <p>step inside</p>
+  <div class="seed"></div>
+  <h1>The Garden</h1>
+  <p>come tend your projects</p>
 </div>
 
 <div id="hud">
-  <header id="topbar" class="wooden">
-    <div id="logo">The Study</div>
+  <header id="topbar" class="linen">
+    <div id="logo">The Garden</div>
     <div id="clock">--:--</div>
     <div class="spacer"></div>
-    <input id="proj-input" placeholder="Pin a new project to this wall..." maxlength="48" />
-    <button class="tbtn" id="thread-btn" title="Connect two cards with string">🧵 thread</button>
-    <button class="tbtn" id="drawer-btn" title="Archived projects">🗄 archive</button>
-    <button class="tbtn" id="snd-btn" title="Toggle soundscape">♪</button>
+    <input id="proj-input" placeholder="Plant a new project..." maxlength="48" />
+    <button class="tbtn" id="vine-btn" title="Grow a vine between two plants">🌿 vine</button>
+    <button class="tbtn" id="drawer-btn" title="Pressed flowers (archive)">✾ pressed</button>
+    <button class="tbtn" id="snd-btn" title="Toggle garden sounds">♪</button>
   </header>
 
-  <aside id="panel" class="wooden">
+  <aside id="panel" class="linen">
     <button id="panel-close">✕</button>
     <div id="p-name" contenteditable="true" spellcheck="false"></div>
     <div id="p-meta"></div>
+    <div id="growth-wrap">
+      <div id="growth-bar"><i></i></div>
+      <div id="growth-lbl"></div>
+    </div>
     <div class="p-actions">
-      <button class="mini-btn" id="btn-color">◐ ink</button>
-      <button class="mini-btn" id="btn-arch">🗄 archive</button>
-      <button class="mini-btn danger" id="btn-del">✕ burn it</button>
+      <button class="mini-btn" id="btn-color">✿ petals</button>
+      <button class="mini-btn" id="btn-arch">✾ press</button>
+      <button class="mini-btn danger" id="btn-del">♻ compost</button>
     </div>
     <div id="task-list"></div>
     <div class="add-row">
-      <input id="task-input" placeholder="Note a new task..." maxlength="200" />
+      <input id="task-input" placeholder="What does this plant need?" maxlength="200" />
       <button id="task-add">+</button>
     </div>
   </aside>
 
-  <aside id="drawer" class="wooden">
-    <h3>The Archive Drawer</h3>
+  <aside id="drawer" class="linen">
+    <h3>Pressed Flowers</h3>
     <div id="drawer-list"></div>
   </aside>
 
-  <div id="hint" class="wooden">drag the room to look around · drag a card to move it · click a card to open · 🧵 to tie strings</div>
+  <div id="hint" class="linen">drag to wander · scroll to lean in · drag a plant to replant it · click a plant to tend it</div>
 </div>
 
-<div id="toast" class="wooden"></div>
+<div id="toast" class="linen"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
 <script>
 'use strict';
 
 /* ============================================================
-   DATA  (tasks are global and can belong to many projects)
+   DATA  (same shape as The Study; migrates forward)
 ============================================================ */
-const STORE_KEY = 'nexus-study-v1';
-const OLD_KEY = 'nexus-dashboard-v1';
-const PALETTE = ['#c0392b', '#2471a3', '#1e8449', '#b7950b', '#7d3c98', '#a04000', '#148f77', '#884ea0'];
-const BOARD_IDS = ['north', 'east', 'west', 'south'];
+const STORE_KEY = 'nexus-garden-v1';
+const PALETTE = ['#d77fa0', '#c06b4a', '#7a6bbf', '#c9a24b', '#5a9d8f', '#b85a6e', '#6a8fc7', '#9d7a3c'];
+const GARDEN_R = 8.5;
 
 let state = load();
 let selectedId = null;
-let threadMode = false;
-let threadPending = null;
+let vineMode = false;
+let vinePending = null;
 
 function uid() { return Math.random().toString(36).slice(2, 10) + Date.now().toString(36); }
 function proj(id) { return state.projects.find(p => p.id === id); }
 function tasksOf(id) { return state.tasks.filter(t => t.projectIds.includes(id)); }
 function save() { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+function touch(p) { p.lastActive = Date.now(); }
+
+function spot(i) {  // golden-angle spiral so plants never crowd
+  const a = i * 2.39996, r = 2.2 + 1.45 * Math.sqrt(i + 1);
+  return { x: Math.cos(a) * Math.min(r, GARDEN_R - 1), z: Math.sin(a) * Math.min(r, GARDEN_R - 1) };
+}
 
 function load() {
   try {
@@ -403,50 +439,56 @@ function load() {
     if (raw) return JSON.parse(raw);
   } catch (e) {}
 
-  // Migrate from the nebula design if present
+  // Migrate from The Study, else from the nebula design
   try {
-    const old = JSON.parse(localStorage.getItem(OLD_KEY));
+    const old = JSON.parse(localStorage.getItem('nexus-study-v1'));
+    if (old && old.projects) {
+      old.projects.forEach((p, i) => {
+        const s = spot(i);
+        p.x = s.x; p.z = s.z;
+        p.color = PALETTE[i % PALETTE.length];
+        p.lastActive = Date.now();
+        delete p.board; delete p.u; delete p.v;
+      });
+      return old;
+    }
+  } catch (e) {}
+  try {
+    const old = JSON.parse(localStorage.getItem('nexus-dashboard-v1'));
     if (old && old.projects) {
       const s = { projects: [], tasks: [], connections: [] };
       old.projects.forEach((p, i) => {
-        s.projects.push({
-          id: p.id, name: p.name,
-          color: PALETTE[i % PALETTE.length],
-          archived: !!p.archived, createdAt: p.createdAt,
-          board: BOARD_IDS[i % BOARD_IDS.length],
-          u: (Math.random() - 0.5) * 5, v: (Math.random() - 0.5) * 2,
-        });
-        (p.tasks || []).forEach(t => s.tasks.push({
-          id: t.id, text: t.text, done: !!t.done,
-          createdAt: t.createdAt, projectIds: [p.id],
-        }));
+        const sp = spot(i);
+        s.projects.push({ id: p.id, name: p.name, color: PALETTE[i % PALETTE.length], archived: !!p.archived, createdAt: p.createdAt, lastActive: Date.now(), x: sp.x, z: sp.z });
+        (p.tasks || []).forEach(t => s.tasks.push({ id: t.id, text: t.text, done: !!t.done, createdAt: t.createdAt, projectIds: [p.id] }));
       });
       return s;
     }
   } catch (e) {}
 
-  // Fresh seed
   const a = uid(), b = uid();
+  const s0 = spot(0), s1 = spot(1);
   return {
     projects: [
-      { id: a, name: 'Welcome to the Study', color: PALETTE[0], archived: false, createdAt: Date.now(), board: 'north', u: -2.2, v: 0.6 },
-      { id: b, name: 'How this room works', color: PALETTE[1], archived: false, createdAt: Date.now(), board: 'north', u: 2.2, v: -0.4 },
+      { id: a, name: 'Welcome to the Garden', color: PALETTE[0], archived: false, createdAt: Date.now(), lastActive: Date.now(), x: s0.x, z: s0.z },
+      { id: b, name: 'How things grow', color: PALETTE[2], archived: false, createdAt: Date.now(), lastActive: Date.now(), x: s1.x, z: s1.z },
     ],
     tasks: [
-      { id: uid(), text: 'Drag anywhere to look around the room', done: false, createdAt: Date.now(), projectIds: [a] },
-      { id: uid(), text: 'Drag this card somewhere else on the wall', done: false, createdAt: Date.now(), projectIds: [a] },
-      { id: uid(), text: 'Use 🧵 thread, then click two cards to tie them', done: false, createdAt: Date.now(), projectIds: [b] },
-      { id: uid(), text: 'This task belongs to BOTH cards - see the gold string', done: false, createdAt: Date.now(), projectIds: [a, b] },
+      { id: uid(), text: 'Drag the world to wander around', done: false, createdAt: Date.now(), projectIds: [a] },
+      { id: uid(), text: 'Finish tasks and watch this plant grow taller', done: false, createdAt: Date.now(), projectIds: [a] },
+      { id: uid(), text: 'Complete everything to see it bloom', done: false, createdAt: Date.now(), projectIds: [b] },
+      { id: uid(), text: 'A task two plants share - see the pollen arc', done: false, createdAt: Date.now(), projectIds: [a, b] },
     ],
     connections: [],
   };
 }
 
 /* ============================================================
-   AUDIO - warm library: fire crackle, low pad, paper, bells
+   AUDIO - wind, birdsong, wind chimes, water. All synthesized.
 ============================================================ */
 const Sound = {
-  ctx: null, master: null, padGain: null, crackleGain: null, on: true,
+  ctx: null, master: null, windGain: null, on: true,
+  CHIME: [523.25, 587.33, 659.25, 783.99, 880, 1046.5],   // C major pentatonic
 
   init() {
     if (this.ctx) return;
@@ -455,97 +497,151 @@ const Sound = {
     this.master.gain.value = 0.55;
     this.master.connect(ctx.destination);
 
-    // --- Low warm pad (C2 G2 E3) ---
-    this.padGain = ctx.createGain();
-    this.padGain.gain.value = 0;
-    this.padGain.gain.linearRampToValueAtTime(0.10, ctx.currentTime + 8);
-    const lp = ctx.createBiquadFilter();
-    lp.type = 'lowpass'; lp.frequency.value = 320;
-    lp.connect(this.padGain); this.padGain.connect(this.master);
-    [[65.41, 0], [98, 4], [164.81, -3]].forEach(([f, det], i) => {
-      const o = ctx.createOscillator();
-      o.type = 'triangle'; o.frequency.value = f; o.detune.value = det;
-      const g = ctx.createGain(); g.gain.value = 0.25;
-      const lfo = ctx.createOscillator(); lfo.frequency.value = 0.04 + i * 0.017;
-      const lg = ctx.createGain(); lg.gain.value = 0.09;
-      lfo.connect(lg); lg.connect(g.gain);
-      o.connect(g); g.connect(lp);
-      o.start(); lfo.start();
-    });
-
-    // --- Fireplace crackle: filtered noise + random pops ---
-    const bufLen = ctx.sampleRate * 2;
-    const buf = ctx.createBuffer(1, bufLen, ctx.sampleRate);
+    // --- Wind: looped noise through a slowly breathing lowpass ---
+    const len = ctx.sampleRate * 4;
+    const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < bufLen; i++) d[i] = Math.random() * 2 - 1;
+    let last = 0;
+    for (let i = 0; i < len; i++) {       // pink-ish noise
+      const w = Math.random() * 2 - 1;
+      last = (last + 0.02 * w) / 1.02;
+      d[i] = last * 3.5;
+    }
     const noise = ctx.createBufferSource();
     noise.buffer = buf; noise.loop = true;
-    const bp = ctx.createBiquadFilter();
-    bp.type = 'bandpass'; bp.frequency.value = 900; bp.Q.value = 0.6;
-    this.crackleGain = ctx.createGain();
-    this.crackleGain.gain.value = 0.014;
-    noise.connect(bp); bp.connect(this.crackleGain); this.crackleGain.connect(this.master);
-    noise.start();
-    const pop = () => {
-      if (this.on) {
-        const t = ctx.currentTime;
-        this.crackleGain.gain.cancelScheduledValues(t);
-        this.crackleGain.gain.setValueAtTime(0.014, t);
-        this.crackleGain.gain.linearRampToValueAtTime(0.05 + Math.random() * 0.05, t + 0.01);
-        this.crackleGain.gain.exponentialRampToValueAtTime(0.014, t + 0.08 + Math.random() * 0.1);
+    const lp = ctx.createBiquadFilter();
+    lp.type = 'lowpass'; lp.frequency.value = 480; lp.Q.value = 0.4;
+    this.windGain = ctx.createGain();
+    this.windGain.gain.value = 0;
+    this.windGain.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 6);
+    noise.connect(lp); lp.connect(this.windGain); this.windGain.connect(this.master);
+    const lfo = ctx.createOscillator(); lfo.frequency.value = 0.045;
+    const lfoG = ctx.createGain(); lfoG.gain.value = 0.025;
+    lfo.connect(lfoG); lfoG.connect(this.windGain.gain);
+    const lfo2 = ctx.createOscillator(); lfo2.frequency.value = 0.09;
+    const lfo2G = ctx.createGain(); lfo2G.gain.value = 160;
+    lfo2.connect(lfo2G); lfo2G.connect(lp.frequency);
+    noise.start(); lfo.start(); lfo2.start();
+
+    // --- Birdsong: random little frequency-sweep chirps (daytime) ---
+    const chirp = () => {
+      if (this.on && !isNightNow()) {
+        const n = 2 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < n; i++) {
+          setTimeout(() => {
+            const f = 2200 + Math.random() * 1600;
+            const o = ctx.createOscillator(), g = ctx.createGain();
+            o.type = 'sine';
+            o.frequency.setValueAtTime(f, ctx.currentTime);
+            o.frequency.exponentialRampToValueAtTime(f * (0.7 + Math.random() * 0.7), ctx.currentTime + 0.07);
+            g.gain.setValueAtTime(0, ctx.currentTime);
+            g.gain.linearRampToValueAtTime(0.016, ctx.currentTime + 0.012);
+            g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.1);
+            o.connect(g); g.connect(this.master);
+            o.start(); o.stop(ctx.currentTime + 0.15);
+          }, i * (90 + Math.random() * 80));
+        }
       }
-      setTimeout(pop, 150 + Math.random() * 900);
+      setTimeout(chirp, 3500 + Math.random() * 9000);
     };
-    pop();
+    setTimeout(chirp, 2500);
+
+    // --- Night owl: soft double hoot ---
+    const hoot = () => {
+      if (this.on && isNightNow()) {
+        this.bell(294, 0.5, 0.02, 'sine');
+        setTimeout(() => this.bell(262, 0.8, 0.022, 'sine'), 420);
+      }
+      setTimeout(hoot, 12000 + Math.random() * 20000);
+    };
+    setTimeout(hoot, 8000);
+
+    // --- Wandering wind chimes ---
+    const chime = () => {
+      if (this.on) {
+        const k = 1 + Math.floor(Math.random() * 3);
+        for (let i = 0; i < k; i++) {
+          setTimeout(() => this.bell(this.CHIME[Math.floor(Math.random() * this.CHIME.length)], 3.2, 0.014), i * (250 + Math.random() * 400));
+        }
+      }
+      setTimeout(chime, 9000 + Math.random() * 16000);
+    };
+    setTimeout(chime, 4000);
   },
 
-  tone(freq, dur, vol, type = 'sine') {
+  bell(freq, dur, vol, type = 'sine') {  // soft struck bell with a 2nd partial
+    if (!this.ctx || !this.on) return;
+    const ctx = this.ctx;
+    [[1, 1], [2.76, 0.3]].forEach(([mult, amp]) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type; o.frequency.value = freq * mult;
+      g.gain.setValueAtTime(0, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(vol * amp, ctx.currentTime + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g); g.connect(this.master);
+      o.start(); o.stop(ctx.currentTime + dur + 0.1);
+    });
+  },
+
+  drop() {  // water droplet: quick downward pitch blip
     if (!this.ctx || !this.on) return;
     const ctx = this.ctx;
     const o = ctx.createOscillator(), g = ctx.createGain();
-    o.type = type; o.frequency.value = freq;
+    o.frequency.setValueAtTime(900, ctx.currentTime);
+    o.frequency.exponentialRampToValueAtTime(380, ctx.currentTime + 0.09);
     g.gain.setValueAtTime(0, ctx.currentTime);
-    g.gain.linearRampToValueAtTime(vol, ctx.currentTime + 0.012);
-    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+    g.gain.linearRampToValueAtTime(0.05, ctx.currentTime + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.22);
     o.connect(g); g.connect(this.master);
-    o.start(); o.stop(ctx.currentTime + dur + 0.1);
+    o.start(); o.stop(ctx.currentTime + 0.3);
   },
 
-  paper() {  // short noise swish, like handling a card
+  rustle() {  // leaves: short soft noise
     if (!this.ctx || !this.on) return;
     const ctx = this.ctx;
-    const len = ctx.sampleRate * 0.12;
+    const len = ctx.sampleRate * 0.18;
     const buf = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = buf.getChannelData(0);
-    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.sin(Math.PI * i / len);
     const src = ctx.createBufferSource(); src.buffer = buf;
-    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 2200;
-    const g = ctx.createGain(); g.gain.value = 0.05;
-    src.connect(hp); hp.connect(g); g.connect(this.master);
+    const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 3600; bp.Q.value = 0.5;
+    const g = ctx.createGain(); g.gain.value = 0.035;
+    src.connect(bp); bp.connect(g); g.connect(this.master);
     src.start();
   },
 
-  click()    { this.tone(440, 0.1, 0.04, 'triangle'); },
-  select()   { this.paper(); this.tone(523, 0.18, 0.04); },
-  create()   { this.paper(); this.tone(392, 0.25, 0.05); setTimeout(() => this.tone(523, 0.3, 0.045), 100); },
-  complete() { this.tone(659, 0.4, 0.06); setTimeout(() => this.tone(988, 0.8, 0.045), 130); },
-  remove()   { this.paper(); this.tone(247, 0.3, 0.045, 'triangle'); },
-  thread()   { this.tone(880, 0.12, 0.035); this.tone(1320, 0.2, 0.02); },
+  click()    { this.bell(660, 0.5, 0.018); },
+  select()   { this.rustle(); this.bell(523, 0.9, 0.02); },
+  create()   { this.drop(); setTimeout(() => this.bell(523, 1.4, 0.025), 120); setTimeout(() => this.bell(659, 1.8, 0.02), 280); },
+  complete() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => this.bell(f, 2.2, 0.026), i * 110)); },
+  remove()   { this.rustle(); this.drop(); },
+  vine()     { this.bell(784, 1.5, 0.02); this.bell(988, 1.8, 0.014); },
 
   toggle() {
     this.on = !this.on;
-    if (this.padGain) {
+    if (this.windGain) {
       const t = this.ctx.currentTime;
-      this.padGain.gain.cancelScheduledValues(t);
-      this.padGain.gain.linearRampToValueAtTime(this.on ? 0.10 : 0, t + 1);
-      this.crackleGain.gain.linearRampToValueAtTime(this.on ? 0.014 : 0, t + 1);
+      this.windGain.gain.cancelScheduledValues(t);
+      this.windGain.gain.linearRampToValueAtTime(this.on ? 0.05 : 0, t + 1);
     }
     return this.on;
   },
 };
 
 /* ============================================================
-   PROCEDURAL TEXTURES
+   TIME OF DAY
+============================================================ */
+function dayPhase() {  // 0..1 across palettes
+  const h = new Date().getHours() + new Date().getMinutes() / 60;
+  if (h >= 6 && h < 9)   return { name: 'dawn',  sky: 0x9fb9d6, hor: 0xf2cda4, fog: 0xe8d8c0, sun: 0xffd9a8, amb: 0.75, fireflies: 0 };
+  if (h >= 9 && h < 17)  return { name: 'day',   sky: 0x8ec5d6, hor: 0xeef2da, fog: 0xdde8d8, sun: 0xfff2d8, amb: 0.95, fireflies: 0 };
+  if (h >= 17 && h < 20) return { name: 'dusk',  sky: 0x6d6f9e, hor: 0xf0a868, fog: 0xc9a890, sun: 0xffb070, amb: 0.6,  fireflies: 0.7 };
+  return                        { name: 'night', sky: 0x1c2440, hor: 0x47557a, fog: 0x2a3450, sun: 0xb8c8e8, amb: 0.34, fireflies: 1 };
+}
+function isNightNow() { const n = dayPhase().name; return n === 'night' || n === 'dusk'; }
+
+/* ============================================================
+   TEXTURES
 ============================================================ */
 function tex(w, h, draw) {
   const c = document.createElement('canvas');
@@ -556,127 +652,127 @@ function tex(w, h, draw) {
   return t;
 }
 
-const floorTex = tex(1024, 1024, (g, w, h) => {
-  g.fillStyle = '#4a3221'; g.fillRect(0, 0, w, h);
-  const plank = 128;
-  for (let y = 0; y < h; y += plank) {
-    const off = (y / plank) % 2 ? 256 : 0;
-    for (let x = -256; x < w; x += 512) {
-      const shade = 0.85 + Math.random() * 0.3;
-      g.fillStyle = `rgb(${74*shade|0},${50*shade|0},${33*shade|0})`;
-      g.fillRect(x + off, y, 508, plank - 3);
-      // grain
-      g.strokeStyle = 'rgba(30,18,10,0.25)';
-      for (let k = 0; k < 5; k++) {
-        g.beginPath();
-        const gy = y + 15 + Math.random() * (plank - 30);
-        g.moveTo(x + off, gy);
-        g.bezierCurveTo(x + off + 150, gy + (Math.random()-0.5)*14, x + off + 350, gy + (Math.random()-0.5)*14, x + off + 508, gy);
-        g.stroke();
-      }
-    }
+const grassTex = tex(512, 512, (g, w, h) => {
+  g.fillStyle = '#6f9c55'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 9000; i++) {
+    const v = Math.random();
+    g.fillStyle = `rgba(${60 + v*70|0},${120 + v*60|0},${55 + v*40|0},0.4)`;
+    g.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5);
+  }
+  g.strokeStyle = 'rgba(50,90,40,0.3)';
+  for (let i = 0; i < 700; i++) {
+    const x = Math.random() * w, y = Math.random() * h;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random()-0.5)*4, y - 4 - Math.random()*5); g.stroke();
   }
 });
-floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
-floorTex.repeat.set(3, 3);
+grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping;
+grassTex.repeat.set(5, 5);
 
-const wallTex = tex(512, 512, (g, w, h) => {
-  g.fillStyle = '#3d4a3a'; g.fillRect(0, 0, w, h);  // deep library green
-  // subtle damask-ish dots
-  g.fillStyle = 'rgba(217,164,65,0.05)';
-  for (let y = 0; y < h; y += 42) for (let x = (y/42)%2 ? 21 : 0; x < w; x += 42) {
-    g.beginPath(); g.arc(x, y, 7, 0, 7); g.fill();
+const stoneTex = tex(512, 128, (g, w, h) => {
+  g.fillStyle = '#8d8478'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 50; i++) {
+    const v = 0.8 + Math.random() * 0.4;
+    g.fillStyle = `rgb(${135*v|0},${126*v|0},${112*v|0})`;
+    const x = Math.random() * w, y = Math.random() * h;
+    g.beginPath();
+    g.ellipse(x, y, 22 + Math.random() * 26, 12 + Math.random() * 10, Math.random(), 0, 7);
+    g.fill();
+    g.strokeStyle = 'rgba(60,55,45,0.4)'; g.stroke();
   }
-  // wainscot
-  g.fillStyle = '#33241a'; g.fillRect(0, h * 0.72, w, h * 0.28);
-  g.fillStyle = '#4a3527'; g.fillRect(0, h * 0.72, w, 8);
-  g.strokeStyle = 'rgba(0,0,0,0.3)';
-  for (let x = 0; x < w; x += 64) g.strokeRect(x + 8, h * 0.76, 48, h * 0.18);
 });
-wallTex.wrapS = THREE.RepeatWrapping;
-wallTex.repeat.set(3, 1);
+stoneTex.wrapS = THREE.RepeatWrapping;
+stoneTex.repeat.set(10, 1);
 
-function bookshelfTex() {
-  return tex(512, 1024, (g, w, h) => {
-    g.fillStyle = '#2a1c10'; g.fillRect(0, 0, w, h);
-    const rows = 6, rh = h / rows;
-    const cols = ['#7a2e22','#27496d','#3e5e34','#8a6d1f','#5b3a6e','#7c4a1e','#274d4d','#6e2f4d','#454545','#8c6b4f'];
-    for (let r = 0; r < rows; r++) {
-      const y = r * rh;
-      // books
-      let x = 10;
-      while (x < w - 14) {
-        const bw = 18 + Math.random() * 26;
-        const bh = rh * (0.62 + Math.random() * 0.26);
-        g.fillStyle = cols[Math.floor(Math.random() * cols.length)];
-        g.fillRect(x, y + rh - bh - 12, bw, bh);
-        g.fillStyle = 'rgba(0,0,0,0.25)';
-        g.fillRect(x + bw - 3, y + rh - bh - 12, 3, bh);
-        g.fillStyle = 'rgba(217,164,65,0.5)';
-        g.fillRect(x + 3, y + rh - bh + 4, bw - 9, 2);
-        x += bw + 2;
-      }
-      // shelf board
-      g.fillStyle = '#1d1209'; g.fillRect(0, y + rh - 12, w, 12);
-      g.fillStyle = 'rgba(255,220,160,0.06)'; g.fillRect(0, y + rh - 12, w, 2);
+function leafTex(hue = '#5a8f48') {
+  return tex(128, 128, (g, w, h) => {
+    g.translate(64, 64);
+    g.fillStyle = hue;
+    g.beginPath();
+    g.moveTo(0, 56);
+    g.bezierCurveTo(-44, 22, -38, -34, 0, -56);
+    g.bezierCurveTo(38, -34, 44, 22, 0, 56);
+    g.fill();
+    g.strokeStyle = 'rgba(40,70,30,0.55)'; g.lineWidth = 2.5;
+    g.beginPath(); g.moveTo(0, 52); g.lineTo(0, -48); g.stroke();
+    for (let i = -3; i <= 3; i++) {
+      if (!i) continue;
+      g.beginPath(); g.moveTo(0, i * 13); g.lineTo(Math.sign(i) * 0 + (i<0?-1:1) * 26, i * 13 - 14); g.stroke();
     }
-    // side frame
-    g.fillStyle = '#1d1209';
-    g.fillRect(0, 0, 8, h); g.fillRect(w - 8, 0, 8, h); g.fillRect(0, 0, w, 8);
+  });
+}
+const LEAF_TEXTURES = [leafTex('#5a8f48'), leafTex('#6da257'), leafTex('#4d7d40')];
+
+function flowerTex(color) {
+  return tex(256, 256, (g, w, h) => {
+    g.translate(128, 128);
+    for (let i = 0; i < 8; i++) {
+      g.save();
+      g.rotate((i / 8) * Math.PI * 2);
+      g.fillStyle = color;
+      g.beginPath();
+      g.ellipse(0, -62, 30, 56, 0, 0, 7);
+      g.fill();
+      g.fillStyle = 'rgba(255,255,255,0.25)';
+      g.beginPath();
+      g.ellipse(0, -70, 14, 34, 0, 0, 7);
+      g.fill();
+      g.restore();
+    }
+    g.fillStyle = '#e9c46a';
+    g.beginPath(); g.arc(0, 0, 26, 0, 7); g.fill();
+    g.fillStyle = 'rgba(160,110,30,0.6)';
+    for (let i = 0; i < 14; i++) {
+      const a = Math.random() * 7, r = Math.random() * 20;
+      g.beginPath(); g.arc(Math.cos(a) * r, Math.sin(a) * r, 2.5, 0, 7); g.fill();
+    }
+  });
+}
+const flowerTexCache = new Map();
+function getFlowerTex(color) {
+  if (!flowerTexCache.has(color)) flowerTexCache.set(color, flowerTex(color));
+  return flowerTexCache.get(color);
+}
+
+function signTex(p) {
+  return tex(256, 128, (g, w, h) => {
+    g.fillStyle = '#a8845c'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(90,60,30,0.5)'; g.lineWidth = 3;
+    g.strokeRect(6, 6, w - 12, h - 12);
+    for (let i = 0; i < 4; i++) {
+      g.strokeStyle = 'rgba(90,60,30,0.18)'; g.lineWidth = 2;
+      g.beginPath();
+      const y = 20 + Math.random() * 90;
+      g.moveTo(10, y); g.bezierCurveTo(80, y + 8, 180, y - 8, 246, y); g.stroke();
+    }
+    g.fillStyle = '#3a2b1a';
+    g.font = '600 38px "Gochi Hand", cursive';
+    g.textAlign = 'center';
+    let name = p.name;
+    while (g.measureText(name).width > w - 34 && name.length > 3) name = name.slice(0, -2);
+    if (name !== p.name) name += '…';
+    g.fillText(name, w / 2, 58);
+    const ts = tasksOf(p.id), open = ts.filter(t => !t.done).length;
+    g.font = '26px "Gochi Hand", cursive';
+    g.fillStyle = '#5a4630';
+    g.fillText(ts.length ? `${open} to do` : 'just planted', w / 2, 98);
   });
 }
 
-const corkTex = tex(512, 256, (g, w, h) => {
-  g.fillStyle = '#a87f4f'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 5000; i++) {
-    g.fillStyle = `rgba(${100 + Math.random()*80|0},${65 + Math.random()*55|0},${30 + Math.random()*30|0},0.5)`;
-    g.fillRect(Math.random() * w, Math.random() * h, 2.2, 2.2);
-  }
-});
-
-const whiteTex = tex(512, 256, (g, w, h) => {
-  g.fillStyle = '#e9e7df'; g.fillRect(0, 0, w, h);
-  const grad = g.createLinearGradient(0, 0, w, h);
-  grad.addColorStop(0, 'rgba(255,255,255,0.35)');
-  grad.addColorStop(0.5, 'rgba(180,180,175,0.12)');
-  grad.addColorStop(1, 'rgba(255,255,255,0.25)');
-  g.fillStyle = grad; g.fillRect(0, 0, w, h);
-  // ghost of erased marker
-  g.strokeStyle = 'rgba(120,130,150,0.07)'; g.lineWidth = 9;
-  for (let i = 0; i < 7; i++) {
-    g.beginPath();
-    g.moveTo(Math.random() * w, Math.random() * h);
-    g.bezierCurveTo(Math.random()*w, Math.random()*h, Math.random()*w, Math.random()*h, Math.random()*w, Math.random()*h);
-    g.stroke();
-  }
-});
-
-const rugTex = tex(512, 512, (g, w, h) => {
-  g.fillStyle = '#5e2420'; g.fillRect(0, 0, w, h);
-  g.strokeStyle = '#d9a441'; g.lineWidth = 5;
-  for (const r of [230, 195, 120]) { g.beginPath(); g.arc(256, 256, r, 0, 7); g.stroke(); }
-  g.strokeStyle = '#8a3a30'; g.lineWidth = 26;
-  g.beginPath(); g.arc(256, 256, 160, 0, 7); g.stroke();
-  g.fillStyle = 'rgba(217,164,65,0.5)';
-  for (let a = 0; a < 16; a++) {
-    const x = 256 + Math.cos(a / 16 * Math.PI * 2) * 160, y = 256 + Math.sin(a / 16 * Math.PI * 2) * 160;
-    g.beginPath(); g.arc(x, y, 9, 0, 7); g.fill();
-  }
-});
-
 /* ============================================================
-   3D ROOM
+   3D GARDEN
 ============================================================ */
 const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene();
-scene.fog = new THREE.FogExp2(0x16100a, 0.012);
-const camera = new THREE.PerspectiveCamera(68, 1, 0.1, 100);
-camera.position.set(0, 1.7, 0);
-let yaw = 0, pitch = -0.04;
+const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
 
+let azim = 0.6, dist = 16, height = 6.5;
+function placeCamera() {
+  camera.position.set(Math.cos(azim) * dist, height, Math.sin(azim) * dist);
+  camera.lookAt(0, 1.2, 0);
+}
 function resize() {
   renderer.setSize(window.innerWidth, window.innerHeight);
   camera.aspect = window.innerWidth / window.innerHeight;
@@ -685,364 +781,456 @@ function resize() {
 window.addEventListener('resize', resize);
 resize();
 
-const ROOM = { W: 22, D: 22, H: 7 };
+const PHASE = dayPhase();
+scene.fog = new THREE.FogExp2(PHASE.fog, 0.016);
+scene.background = new THREE.Color(PHASE.sky);
+
+// Sky dome with gradient
+{
+  const skyT = tex(16, 256, (g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, '#' + PHASE.sky.toString(16).padStart(6, '0'));
+    grad.addColorStop(0.62, '#' + PHASE.sky.toString(16).padStart(6, '0'));
+    grad.addColorStop(1, '#' + PHASE.hor.toString(16).padStart(6, '0'));
+    g.fillStyle = grad; g.fillRect(0, 0, w, h);
+  });
+  const sky = new THREE.Mesh(
+    new THREE.SphereGeometry(90, 24, 16),
+    new THREE.MeshBasicMaterial({ map: skyT, side: THREE.BackSide, fog: false })
+  );
+  scene.add(sky);
+}
 
 // Lights
-scene.add(new THREE.AmbientLight(0xffe2b0, 0.32));
-const lampA = new THREE.PointLight(0xffc878, 26, 30, 1.8); lampA.position.set(4.5, 5.6, 3); scene.add(lampA);
-const lampB = new THREE.PointLight(0xffc878, 26, 30, 1.8); lampB.position.set(-4.5, 5.6, -3); scene.add(lampB);
-const fireLight = new THREE.PointLight(0xff7a26, 14, 16, 1.6); fireLight.position.set(-5, 1.5, 9.6); scene.add(fireLight);
+const hemi = new THREE.HemisphereLight(PHASE.sky, 0x55683f, PHASE.amb);
+scene.add(hemi);
+const sun = new THREE.DirectionalLight(PHASE.sun, PHASE.name === 'night' ? 0.35 : 1.15);
+sun.position.set(14, 20, 8);
+scene.add(sun);
 
-// Floor / ceiling / walls
-function plane(w, h, mat) { return new THREE.Mesh(new THREE.PlaneGeometry(w, h), mat); }
-const floor = plane(ROOM.W, ROOM.D, new THREE.MeshLambertMaterial({ map: floorTex }));
-floor.rotation.x = -Math.PI / 2; scene.add(floor);
-
-const ceil = plane(ROOM.W, ROOM.D, new THREE.MeshLambertMaterial({ color: 0x241810 }));
-ceil.rotation.x = Math.PI / 2; ceil.position.y = ROOM.H; scene.add(ceil);
-
-const wallMat = new THREE.MeshLambertMaterial({ map: wallTex });
-const walls = [
-  { pos: [0, ROOM.H/2, -ROOM.D/2], rotY: 0 },
-  { pos: [0, ROOM.H/2, ROOM.D/2], rotY: Math.PI },
-  { pos: [ROOM.W/2, ROOM.H/2, 0], rotY: -Math.PI/2 },
-  { pos: [-ROOM.W/2, ROOM.H/2, 0], rotY: Math.PI/2 },
-];
-for (const wdef of walls) {
-  const m = plane(ROOM.W, ROOM.H, wallMat);
-  m.position.set(...wdef.pos); m.rotation.y = wdef.rotY;
-  scene.add(m);
+// Sun / moon glow sprite
+function glowTex(inner, outer) {
+  return tex(128, 128, (g) => {
+    const grad = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grad.addColorStop(0, inner);
+    grad.addColorStop(0.35, outer);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grad; g.fillRect(0, 0, 128, 128);
+  });
 }
-
-// Rug
-const rug = plane(11, 11, new THREE.MeshLambertMaterial({ map: rugTex, transparent: true }));
-rug.rotation.x = -Math.PI / 2; rug.position.y = 0.01; scene.add(rug);
-
-// Bookshelves: thin boxes hugging the walls
-function shelf(x, z, rotY, w = 3.4, h = 5.2) {
-  const grp = new THREE.Group();
-  const body = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, 0.45),
-    [
-      new THREE.MeshLambertMaterial({ color: 0x2a1c10 }),
-      new THREE.MeshLambertMaterial({ color: 0x2a1c10 }),
-      new THREE.MeshLambertMaterial({ color: 0x2a1c10 }),
-      new THREE.MeshLambertMaterial({ color: 0x2a1c10 }),
-      new THREE.MeshLambertMaterial({ map: bookshelfTex() }),
-      new THREE.MeshLambertMaterial({ color: 0x2a1c10 }),
-    ]
-  );
-  body.position.y = h / 2;
-  grp.add(body);
-  grp.position.set(x, 0, z);
-  grp.rotation.y = rotY;
-  scene.add(grp);
-}
-// flanking each board
-shelf(-8.6, -10.7, 0); shelf(8.6, -10.7, 0);
-shelf(-10.7, -8.6, Math.PI/2); shelf(-10.7, 8.6, Math.PI/2);
-shelf(10.7, -8.6, -Math.PI/2); shelf(10.7, 8.6, -Math.PI/2);
-shelf(9.7, 10.7, Math.PI, 2.4);
-shelf(0.6, 10.7, Math.PI, 3.4);
-
-// Fireplace (south wall, left side)
 {
-  const hearth = new THREE.Mesh(new THREE.BoxGeometry(3.4, 2.6, 0.7), new THREE.MeshLambertMaterial({ color: 0x4f4a44 }));
-  hearth.position.set(-5, 1.3, 10.7); scene.add(hearth);
-  const mantel = new THREE.Mesh(new THREE.BoxGeometry(4, 0.18, 0.95), new THREE.MeshLambertMaterial({ color: 0x33241a }));
-  mantel.position.set(-5, 2.7, 10.6); scene.add(mantel);
-  const opening = plane(2.1, 1.6, new THREE.MeshBasicMaterial({ color: 0x0a0503 }));
-  opening.position.set(-5, 1.05, 10.34); opening.rotation.y = Math.PI; scene.add(opening);
-  const ember = plane(1.7, 1.0, new THREE.MeshBasicMaterial({
-    map: tex(128, 128, (g, w, h) => {
-      const grad = g.createRadialGradient(64, 100, 5, 64, 100, 80);
-      grad.addColorStop(0, 'rgba(255,190,80,1)');
-      grad.addColorStop(0.4, 'rgba(255,110,30,0.8)');
-      grad.addColorStop(1, 'rgba(60,10,0,0)');
-      g.fillStyle = grad; g.fillRect(0, 0, w, h);
-    }),
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false,
+  const isN = PHASE.name === 'night';
+  const orb = new THREE.Sprite(new THREE.SpriteMaterial({
+    map: glowTex(isN ? 'rgba(230,238,255,0.95)' : 'rgba(255,250,220,1)', isN ? 'rgba(190,205,240,0.3)' : 'rgba(255,225,150,0.35)'),
+    transparent: true, fog: false, depthWrite: false,
   }));
-  ember.position.set(-5, 0.85, 10.32); ember.rotation.y = Math.PI; scene.add(ember);
+  orb.scale.set(isN ? 14 : 22, isN ? 14 : 22, 1);
+  orb.position.set(38, 34, -46);
+  scene.add(orb);
 }
 
-// Hanging lamps (visible bulbs + cords)
-for (const L of [lampA, lampB]) {
-  const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, ROOM.H - L.position.y), new THREE.MeshBasicMaterial({ color: 0x1a120a }));
-  cord.position.set(L.position.x, (ROOM.H + L.position.y) / 2, L.position.z);
-  scene.add(cord);
-  const shade = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.34, 24, 1, true), new THREE.MeshLambertMaterial({ color: 0x2e4a3a, side: THREE.DoubleSide }));
-  shade.position.copy(L.position).y += 0.22;
-  scene.add(shade);
-  const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.11, 16, 16), new THREE.MeshBasicMaterial({ color: 0xffd9a0 }));
-  bulb.position.copy(L.position);
-  scene.add(bulb);
-}
-
-// Dust motes in the lamplight
-let dust;
+// Clouds
+const clouds = [];
 {
-  const n = 320, pos = new Float32Array(n * 3);
+  const cloudT = glowTex('rgba(255,255,255,0.75)', 'rgba(255,255,255,0.22)');
+  for (let i = 0; i < 9; i++) {
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({
+      map: cloudT, transparent: true, depthWrite: false,
+      opacity: PHASE.name === 'night' ? 0.12 : 0.5,
+    }));
+    const sc = 9 + Math.random() * 16;
+    s.scale.set(sc, sc * 0.42, 1);
+    s.position.set((Math.random() - 0.5) * 130, 22 + Math.random() * 16, (Math.random() - 0.5) * 130);
+    s.userData.speed = 0.12 + Math.random() * 0.25;
+    scene.add(s);
+    clouds.push(s);
+  }
+}
+
+// Ground
+const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48), new THREE.MeshLambertMaterial({ map: grassTex }));
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+// Stone wall ring around the garden
+{
+  const wall = new THREE.Mesh(
+    new THREE.CylinderGeometry(GARDEN_R + 2.6, GARDEN_R + 2.8, 0.85, 64, 1, true),
+    new THREE.MeshLambertMaterial({ map: stoneTex, side: THREE.DoubleSide })
+  );
+  wall.position.y = 0.42;
+  scene.add(wall);
+  const cap = new THREE.Mesh(
+    new THREE.TorusGeometry(GARDEN_R + 2.7, 0.16, 8, 64),
+    new THREE.MeshLambertMaterial({ color: 0x9a917f })
+  );
+  cap.rotation.x = Math.PI / 2;
+  cap.position.y = 0.86;
+  scene.add(cap);
+}
+
+// Pond
+{
+  const pond = new THREE.Mesh(
+    new THREE.CircleGeometry(2.1, 32),
+    new THREE.MeshLambertMaterial({
+      map: tex(256, 256, (g, w, h) => {
+        const grad = g.createRadialGradient(128, 128, 10, 128, 128, 130);
+        grad.addColorStop(0, '#7db8c9');
+        grad.addColorStop(1, '#4a7d96');
+        g.fillStyle = grad; g.fillRect(0, 0, w, h);
+        g.strokeStyle = 'rgba(255,255,255,0.25)';
+        for (const r of [40, 75, 108]) { g.beginPath(); g.arc(128, 128, r, 0, 7); g.stroke(); }
+      }),
+      transparent: true, opacity: 0.92,
+    })
+  );
+  pond.rotation.x = -Math.PI / 2;
+  pond.position.set(5.4, 0.02, -4.6);
+  scene.add(pond);
+  const pad = new THREE.Mesh(new THREE.CircleGeometry(0.42, 16, 0.5, 5.6), new THREE.MeshLambertMaterial({ color: 0x4d7d40, side: THREE.DoubleSide }));
+  pad.rotation.x = -Math.PI / 2;
+  pad.position.set(4.7, 0.04, -4.1);
+  scene.add(pad);
+}
+
+// Grass tufts
+{
+  const bladeT = tex(64, 64, (g, w, h) => {
+    g.strokeStyle = '#4d7d40'; g.lineWidth = 3;
+    for (let i = 0; i < 7; i++) {
+      const x = 8 + i * 8;
+      g.beginPath(); g.moveTo(x, 64);
+      g.quadraticCurveTo(x + (Math.random() - 0.5) * 14, 30, x + (Math.random() - 0.5) * 18, 6 + Math.random() * 10);
+      g.stroke();
+    }
+  });
+  const mat = new THREE.MeshLambertMaterial({ map: bladeT, transparent: true, alphaTest: 0.1, side: THREE.DoubleSide });
+  for (let i = 0; i < 130; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const r = Math.random() < 0.7 ? Math.random() * (GARDEN_R + 1.6) : GARDEN_R + 3.5 + Math.random() * 14;
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.55), mat);
+    m.position.set(Math.cos(a) * r, 0.26, Math.sin(a) * r);
+    m.rotation.y = Math.random() * Math.PI;
+    scene.add(m);
+  }
+}
+
+// Fireflies (night) + butterflies (day)
+let fireflies, butterflies = [];
+{
+  const n = 42, pos = new Float32Array(n * 3);
   for (let i = 0; i < n; i++) {
-    pos[i*3] = (Math.random() - 0.5) * 18;
-    pos[i*3+1] = Math.random() * 6;
-    pos[i*3+2] = (Math.random() - 0.5) * 18;
+    pos[i*3] = (Math.random() - 0.5) * 20;
+    pos[i*3+1] = 0.4 + Math.random() * 2.6;
+    pos[i*3+2] = (Math.random() - 0.5) * 20;
   }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  dust = new THREE.Points(geo, new THREE.PointsMaterial({
-    color: 0xffe2b0, size: 0.025, transparent: true, opacity: 0.5,
+  fireflies = new THREE.Points(geo, new THREE.PointsMaterial({
+    color: 0xd9e87a, size: 0.09, transparent: true,
+    opacity: PHASE.fireflies * 0.9,
     blending: THREE.AdditiveBlending, depthWrite: false,
   }));
-  scene.add(dust);
+  scene.add(fireflies);
+
+  if (PHASE.fireflies < 0.5) {
+    const wingT = tex(64, 64, (g) => {
+      g.fillStyle = '#e8a23c';
+      g.beginPath(); g.ellipse(20, 20, 17, 13, -0.5, 0, 7); g.fill();
+      g.beginPath(); g.ellipse(24, 44, 12, 10, 0.4, 0, 7); g.fill();
+      g.fillStyle = 'rgba(60,30,10,0.65)';
+      g.beginPath(); g.arc(14, 16, 4, 0, 7); g.fill();
+    });
+    for (let i = 0; i < 4; i++) {
+      const grp = new THREE.Group();
+      const mat = new THREE.MeshBasicMaterial({ map: wingT, transparent: true, side: THREE.DoubleSide, alphaTest: 0.1 });
+      const wl = new THREE.Mesh(new THREE.PlaneGeometry(0.26, 0.26), mat);
+      const wr = wl.clone();
+      wl.position.x = -0.11; wr.position.x = 0.11;
+      grp.add(wl, wr);
+      grp.userData = { wl, wr, seed: Math.random() * 100 };
+      grp.position.set((Math.random() - 0.5) * 12, 1.5, (Math.random() - 0.5) * 12);
+      scene.add(grp);
+      butterflies.push(grp);
+    }
+  }
 }
 
-/* ---------- Boards ---------- */
-const BOARDS = [
-  { id: 'north', pos: [0, 3.2, -10.86], rotY: 0,            w: 11,  h: 4.4, type: 'cork'  },
-  { id: 'east',  pos: [10.86, 3.2, 0],  rotY: -Math.PI / 2, w: 9.5, h: 4.2, type: 'white' },
-  { id: 'west',  pos: [-10.86, 3.2, 0], rotY: Math.PI / 2,  w: 9.5, h: 4.2, type: 'cork'  },
-  { id: 'south', pos: [4.8, 3.2, 10.86], rotY: Math.PI,     w: 6,   h: 3.6, type: 'white' },
-];
-const boardGroups = new Map();
-for (const B of BOARDS) {
+/* ---------- Plants ---------- */
+const plantGroup = new THREE.Group();
+scene.add(plantGroup);
+const plantMap = new Map(); // projectId -> group
+
+function growthOf(p) {
+  const ts = tasksOf(p.id);
+  if (!ts.length) return 0.12;
+  return 0.18 + 0.82 * (ts.filter(t => t.done).length / ts.length);
+}
+function isWilted(p) {
+  return Date.now() - (p.lastActive || 0) > 7 * 24 * 3600 * 1000;
+}
+
+function buildPlant(p) {
   const grp = new THREE.Group();
-  grp.position.set(...B.pos);
-  grp.rotation.y = B.rotY;
-  const frame = new THREE.Mesh(
-    new THREE.BoxGeometry(B.w + 0.3, B.h + 0.3, 0.1),
-    new THREE.MeshLambertMaterial({ color: B.type === 'cork' ? 0x33241a : 0x8a8d92 })
+  const growth = growthOf(p);
+  const wilt = isWilted(p);
+  const seed = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+  const rnd = (i) => { const x = Math.sin(seed * 37.7 + i * 17.3) * 10000; return x - Math.floor(x); };
+
+  // dirt mound
+  const mound = new THREE.Mesh(
+    new THREE.SphereGeometry(0.55, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshLambertMaterial({ color: 0x5d4530 })
   );
-  frame.position.z = -0.03;
-  const surfTex = (B.type === 'cork' ? corkTex : whiteTex).clone();
-  surfTex.needsUpdate = true;
-  surfTex.wrapS = surfTex.wrapT = THREE.RepeatWrapping;
-  surfTex.repeat.set(B.w / 5, B.h / 2.5);
-  const surf = plane(B.w, B.h, new THREE.MeshLambertMaterial({ map: surfTex }));
-  surf.userData.isBoard = true;
-  surf.userData.boardId = B.id;
-  grp.add(frame, surf);
-  grp.userData = { id: B.id, w: B.w, h: B.h, surf };
-  scene.add(grp);
-  boardGroups.set(B.id, grp);
-}
+  mound.scale.y = 0.35;
+  grp.add(mound);
 
-/* ---------- Project cards ---------- */
-const CARD_W = 1.5, CARD_H = 1.05;
-const cardMap = new Map(); // projectId -> group
+  // stem: curved tube, taller with growth
+  const H = 0.5 + growth * 2.3;
+  const bend = wilt ? 0.9 : 0.22;
+  const pts = [];
+  for (let i = 0; i <= 6; i++) {
+    const f = i / 6;
+    pts.push(new THREE.Vector3(
+      Math.sin(f * 2.2 + rnd(1) * 4) * 0.1 * f + (wilt ? f * f * bend : 0),
+      f * H,
+      Math.cos(f * 1.8 + rnd(2) * 4) * 0.1 * f
+    ));
+  }
+  const curve = new THREE.CatmullRomCurve3(pts);
+  const stemColor = wilt ? 0x8a8a52 : 0x4d7d40;
+  const stem = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 12, 0.055 - growth * 0.012, 6),
+    new THREE.MeshLambertMaterial({ color: stemColor })
+  );
+  grp.add(stem);
 
-function drawCardTexture(p) {
-  return tex(512, 360, (g, w, h) => {
-    // aged paper
-    g.fillStyle = '#f3e9d2'; g.fillRect(0, 0, w, h);
-    const grad = g.createRadialGradient(w/2, h/2, 60, w/2, h/2, 380);
-    grad.addColorStop(0, 'rgba(255,252,240,0.4)');
-    grad.addColorStop(1, 'rgba(160,130,80,0.35)');
-    g.fillStyle = grad; g.fillRect(0, 0, w, h);
-    // color edge
-    g.fillStyle = p.color; g.fillRect(0, 0, w, 14);
-    // name (wrapped, handwritten)
-    g.fillStyle = '#33241a';
-    g.font = '700 58px Caveat, cursive';
-    g.textAlign = 'center';
-    const words = p.name.split(' ');
-    const lines = [''];
-    for (const word of words) {
-      const test = (lines[lines.length-1] + ' ' + word).trim();
-      if (g.measureText(test).width > w - 70 && lines[lines.length-1]) lines.push(word);
-      else lines[lines.length-1] = test;
-    }
-    const shown = lines.slice(0, 2);
-    if (lines.length > 2) shown[1] += '…';
-    shown.forEach((ln, i) => g.fillText(ln, w/2, 120 + i * 64));
-    // stats
-    const ts = tasksOf(p.id);
-    const open = ts.filter(t => !t.done).length;
-    g.font = 'italic 30px "IM Fell English", serif';
-    g.fillStyle = '#6b5a42';
-    g.fillText(ts.length ? `${open} task${open === 1 ? '' : 's'} open` : 'no tasks yet', w/2, h - 56);
-    // progress line
-    if (ts.length) {
-      const pct = (ts.length - open) / ts.length;
-      g.fillStyle = 'rgba(107,90,66,0.25)'; g.fillRect(70, h - 30, w - 140, 7);
-      g.fillStyle = p.color; g.fillRect(70, h - 30, (w - 140) * pct, 7);
-    }
+  // leaves along the stem
+  const nLeaves = 2 + Math.floor(growth * 7);
+  const leafMat = (k) => new THREE.MeshLambertMaterial({
+    map: LEAF_TEXTURES[k % LEAF_TEXTURES.length],
+    transparent: true, alphaTest: 0.2, side: THREE.DoubleSide,
+    color: wilt ? 0xb8b87a : 0xffffff,
   });
-}
+  for (let i = 0; i < nLeaves; i++) {
+    const f = 0.25 + (i / nLeaves) * 0.65;
+    const at = curve.getPoint(f);
+    const size = 0.34 + rnd(i + 5) * 0.22 + growth * 0.1;
+    const leaf = new THREE.Mesh(new THREE.PlaneGeometry(size, size), leafMat(i));
+    leaf.position.copy(at);
+    const ang = i * 2.4 + rnd(i) * 0.8;
+    leaf.position.x += Math.cos(ang) * 0.16;
+    leaf.position.z += Math.sin(ang) * 0.16;
+    leaf.rotation.set(wilt ? 0.9 : 0.45 + rnd(i + 9) * 0.3, ang, 0);
+    grp.add(leaf);
+  }
 
-function makeCard(p) {
-  const grp = new THREE.Group();
-  const mesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(CARD_W, CARD_H),
-    new THREE.MeshBasicMaterial({ map: drawCardTexture(p) })
+  // bloom at the top once growth passes half
+  if (growth > 0.5) {
+    const bloomScale = (growth - 0.5) * 2;  // 0..1
+    const top = curve.getPoint(1);
+    const flower = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.9 * bloomScale, 0.9 * bloomScale),
+      new THREE.MeshBasicMaterial({ map: getFlowerTex(p.color), transparent: true, alphaTest: 0.1, side: THREE.DoubleSide })
+    );
+    flower.position.copy(top).y += 0.12;
+    grp.add(flower);
+    grp.userData.flower = flower;
+    // buds for partial growth
+    if (growth < 1) {
+      const bud = new THREE.Mesh(
+        new THREE.SphereGeometry(0.09, 10, 10),
+        new THREE.MeshLambertMaterial({ color: p.color })
+      );
+      bud.position.copy(curve.getPoint(0.85));
+      bud.position.x += 0.14;
+      grp.add(bud);
+    }
+  } else {
+    const bud = new THREE.Mesh(
+      new THREE.ConeGeometry(0.08, 0.2, 8),
+      new THREE.MeshLambertMaterial({ color: p.color })
+    );
+    bud.position.copy(curve.getPoint(1));
+    grp.add(bud);
+  }
+
+  // wooden sign
+  const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.55), new THREE.MeshLambertMaterial({ color: 0x7a5c3a }));
+  post.position.set(0.62, 0.27, 0.5);
+  const board = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.95, 0.48),
+    new THREE.MeshLambertMaterial({ map: signTex(p), side: THREE.DoubleSide })
   );
-  mesh.userData.projectId = p.id;
-  // pin
-  const pin = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), new THREE.MeshBasicMaterial({ color: p.color }));
-  pin.position.set(0, CARD_H / 2 - 0.07, 0.05);
-  // selection halo (hidden by default)
-  const halo = new THREE.Mesh(
-    new THREE.PlaneGeometry(CARD_W + 0.14, CARD_H + 0.14),
+  board.position.set(0.62, 0.62, 0.5);
+  grp.add(post, board);
+  grp.userData.sign = board;
+
+  // invisible pick cylinder so the whole plant is clickable
+  const pick = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.7, 0.7, H + 1, 8),
+    new THREE.MeshBasicMaterial({ visible: false })
+  );
+  pick.position.y = (H + 1) / 2 - 0.2;
+  pick.userData.projectId = p.id;
+  grp.add(pick);
+
+  // selection ring
+  const ring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.85, 0.03, 8, 40),
     new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0 })
   );
-  halo.position.z = -0.01;
-  grp.add(halo, mesh, pin);
-  grp.userData = { projectId: p.id, mesh, pin, halo };
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = 0.06;
+  grp.add(ring);
+
+  grp.userData.projectId = p.id;
+  grp.userData.pick = pick;
+  grp.userData.ring = ring;
+  grp.userData.swaySeed = rnd(3) * 10;
+  grp.userData.topY = H;
   return grp;
 }
 
-function clampToBoard(p) {
-  const B = BOARDS.find(b => b.id === p.board);
-  p.u = Math.max(-(B.w/2 - CARD_W/2 - 0.1), Math.min(B.w/2 - CARD_W/2 - 0.1, p.u));
-  p.v = Math.max(-(B.h/2 - CARD_H/2 - 0.1), Math.min(B.h/2 - CARD_H/2 - 0.1, p.v));
-}
-
-function syncCards() {
+function syncPlants() {
   const active = state.projects.filter(p => !p.archived);
-  for (const [id, c] of cardMap) {
-    if (!active.some(p => p.id === id)) { c.parent.remove(c); cardMap.delete(id); }
+  for (const [id, g] of plantMap) {
+    if (!active.some(p => p.id === id)) { plantGroup.remove(g); plantMap.delete(id); }
   }
   for (const p of active) {
-    let c = cardMap.get(p.id);
-    if (!c) { c = makeCard(p); cardMap.set(p.id, c); }
-    const board = boardGroups.get(p.board) || boardGroups.get('north');
-    if (c.parent !== board) { if (c.parent) c.parent.remove(c); board.add(c); }
-    clampToBoard(p);
-    c.position.set(p.u, p.v - 0.0, 0.06);
-    c.userData.mesh.material.map = drawCardTexture(p);
-    c.userData.mesh.material.needsUpdate = true;
-    c.userData.pin.material.color.set(p.color);
-    c.userData.halo.material.color.set(p.color);
+    const old = plantMap.get(p.id);
+    if (old) plantGroup.remove(old);
+    const g = buildPlant(p);
+    g.position.set(p.x, 0, p.z);
+    plantGroup.add(g);
+    plantMap.set(p.id, g);
   }
-  rebuildStrings();
+  rebuildVines();
 }
 
-/* ---------- Strings ---------- */
-const stringGroup = new THREE.Group();
-scene.add(stringGroup);
+/* ---------- Vines & pollen arcs ---------- */
+const vineGroup = new THREE.Group();
+scene.add(vineGroup);
 
-function pinWorld(projectId) {
-  const c = cardMap.get(projectId);
-  if (!c) return null;
-  const v = new THREE.Vector3();
-  c.userData.pin.getWorldPosition(v);
-  return v;
+function plantTop(id) {
+  const g = plantMap.get(id);
+  if (!g) return null;
+  return new THREE.Vector3(g.position.x, g.userData.topY + 0.15, g.position.z);
 }
-
 function sharedTaskPairs() {
   const pairs = new Set();
   for (const t of state.tasks) {
-    const ids = t.projectIds.filter(id => cardMap.has(id));
+    const ids = t.projectIds.filter(id => plantMap.has(id));
     for (let i = 0; i < ids.length; i++)
       for (let j = i + 1; j < ids.length; j++)
         pairs.add([ids[i], ids[j]].sort().join('|'));
   }
   return [...pairs].map(s => s.split('|'));
 }
-
-function rebuildStrings() {
-  while (stringGroup.children.length) {
-    const m = stringGroup.children[0];
+function rebuildVines() {
+  while (vineGroup.children.length) {
+    const m = vineGroup.children[0];
     m.geometry.dispose();
-    stringGroup.remove(m);
+    vineGroup.remove(m);
   }
-  const draw = (a, b, color) => {
-    const pa = pinWorld(a), pb = pinWorld(b);
+  const draw = (a, b, color, r) => {
+    const pa = plantTop(a), pb = plantTop(b);
     if (!pa || !pb) return;
     const mid = pa.clone().add(pb).multiplyScalar(0.5);
-    const dist = pa.distanceTo(pb);
-    mid.y -= Math.min(1.1, 0.12 * dist + 0.15);           // gravity sag
-    mid.add(mid.clone().setY(0).normalize().multiplyScalar(-Math.min(1.2, dist * 0.06))); // bow into room
-    const curve = new THREE.CatmullRomCurve3([pa, mid, pb]);
+    mid.y = Math.max(pa.y, pb.y) + pa.distanceTo(pb) * 0.18 + 0.3;
     const tube = new THREE.Mesh(
-      new THREE.TubeGeometry(curve, 24, 0.013, 6),
-      new THREE.MeshBasicMaterial({ color })
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3([pa, mid, pb]), 20, r, 6),
+      new THREE.MeshLambertMaterial({ color, transparent: true, opacity: 0.85 })
     );
-    stringGroup.add(tube);
+    vineGroup.add(tube);
   };
-  for (const [a, b] of state.connections) draw(a, b, 0xc0392b);
+  for (const [a, b] of state.connections) draw(a, b, 0x4a7c3f, 0.022);
   const manual = new Set(state.connections.map(c => [...c].sort().join('|')));
   for (const [a, b] of sharedTaskPairs())
-    if (!manual.has([a, b].sort().join('|'))) draw(a, b, 0xd9a441);
+    if (!manual.has([a, b].sort().join('|'))) draw(a, b, 0xd9b35c, 0.014);
 }
 
 /* ============================================================
-   POINTER: look around / drag cards / pick
+   POINTER
 ============================================================ */
 const raycaster = new THREE.Raycaster();
 const ndc = new THREE.Vector2();
-let pointer = { mode: null, sx: 0, sy: 0, moved: false, cardId: null, startYaw: 0, startPitch: 0 };
+let pointer = { mode: null, sx: 0, sy: 0, moved: false, plantId: null, startAzim: 0, startH: 0 };
 
 function setNDC(e) {
   ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
   raycaster.setFromCamera(ndc, camera);
 }
-function hitCard(e) {
+function hitPlant(e) {
   setNDC(e);
-  const meshes = [...cardMap.values()].map(c => c.userData.mesh);
-  const hit = raycaster.intersectObjects(meshes)[0];
+  const picks = [...plantMap.values()].map(g => g.userData.pick);
+  const hit = raycaster.intersectObjects(picks)[0];
   return hit ? hit.object.userData.projectId : null;
 }
 
 canvas.addEventListener('pointerdown', e => {
-  const id = hitCard(e);
-  pointer = { mode: id ? 'card' : 'look', sx: e.clientX, sy: e.clientY, moved: false, cardId: id, startYaw: yaw, startPitch: pitch };
+  const id = hitPlant(e);
+  pointer = { mode: id ? 'plant' : 'look', sx: e.clientX, sy: e.clientY, moved: false, plantId: id, startAzim: azim, startH: height };
   canvas.classList.add('dragging');
   canvas.setPointerCapture(e.pointerId);
 });
 
 canvas.addEventListener('pointermove', e => {
   if (!pointer.mode) {
-    canvas.classList.toggle('over-card', !!hitCard(e));
+    canvas.classList.toggle('over-plant', !!hitPlant(e));
     return;
   }
   const dx = e.clientX - pointer.sx, dy = e.clientY - pointer.sy;
   if (Math.abs(dx) + Math.abs(dy) > 6) pointer.moved = true;
 
   if (pointer.mode === 'look') {
-    yaw = pointer.startYaw - dx * 0.0042;
-    pitch = Math.max(-0.55, Math.min(0.6, pointer.startPitch + dy * 0.0032));
-  } else if (pointer.mode === 'card' && pointer.moved && !threadMode) {
-    const p = proj(pointer.cardId);
+    azim = pointer.startAzim + dx * 0.0048;
+    height = Math.max(2.2, Math.min(13, pointer.startH + dy * 0.02));
+  } else if (pointer.mode === 'plant' && pointer.moved && !vineMode) {
+    const p = proj(pointer.plantId);
     if (!p) return;
     setNDC(e);
-    const board = boardGroups.get(p.board);
-    const hit = raycaster.intersectObject(board.userData.surf)[0];
+    const hit = raycaster.intersectObject(ground)[0];
     if (hit) {
-      const local = board.worldToLocal(hit.point.clone());
-      p.u = local.x; p.v = local.y;
-      clampToBoard(p);
-      const c = cardMap.get(p.id);
-      c.position.set(p.u, p.v, 0.06);
-      rebuildStrings();
+      const v = new THREE.Vector2(hit.point.x, hit.point.z);
+      if (v.length() > GARDEN_R) v.setLength(GARDEN_R);
+      p.x = v.x; p.z = v.y;
+      const g = plantMap.get(p.id);
+      g.position.set(p.x, 0, p.z);
+      rebuildVines();
     }
   }
 });
 
-canvas.addEventListener('pointerup', e => {
+canvas.addEventListener('pointerup', () => {
   canvas.classList.remove('dragging');
-  if (pointer.mode === 'card') {
-    if (pointer.moved && !threadMode) { save(); Sound.paper(); }
-    else if (threadMode) handleThreadClick(pointer.cardId);
-    else openProject(pointer.cardId);
+  if (pointer.mode === 'plant') {
+    if (pointer.moved && !vineMode) { save(); Sound.rustle(); }
+    else if (vineMode) handleVineClick(pointer.plantId);
+    else openProject(pointer.plantId);
   }
   pointer.mode = null;
 });
 
-function handleThreadClick(id) {
-  if (!threadPending) {
-    threadPending = id;
-    Sound.thread();
-    toast('now click a second card');
+canvas.addEventListener('wheel', e => {
+  dist = Math.max(7, Math.min(26, dist + e.deltaY * 0.012));
+}, { passive: true });
+
+function handleVineClick(id) {
+  if (!vinePending) {
+    vinePending = id;
+    Sound.vine();
+    toast('now touch a second plant');
     return;
   }
-  if (threadPending === id) { threadPending = null; toast('thread dropped'); return; }
-  const key = [threadPending, id].sort();
+  if (vinePending === id) { vinePending = null; toast('vine withdrawn'); return; }
+  const key = [vinePending, id].sort();
   const i = state.connections.findIndex(c => [...c].sort().join('|') === key.join('|'));
-  if (i >= 0) { state.connections.splice(i, 1); toast('string cut'); Sound.remove(); }
-  else { state.connections.push([threadPending, id]); toast('string tied ✦'); Sound.thread(); }
-  threadPending = null;
-  save(); rebuildStrings();
+  if (i >= 0) { state.connections.splice(i, 1); toast('vine pruned'); Sound.remove(); }
+  else { state.connections.push([vinePending, id]); toast('vine grown ❀'); Sound.vine(); }
+  vinePending = null;
+  save(); rebuildVines();
 }
 
 /* ---------- Render loop ---------- */
@@ -1050,38 +1238,47 @@ const clock3 = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
   const t = clock3.getElapsedTime();
+  placeCamera();
 
-  // camera orientation with a faint breathing sway
-  const sy = yaw + Math.sin(t * 0.3) * 0.004;
-  const sp = pitch + Math.sin(t * 0.23) * 0.003;
-  camera.lookAt(
-    Math.sin(sy) * Math.cos(sp) * -10,
-    1.7 + Math.sin(sp) * 10,
-    Math.cos(sy) * Math.cos(sp) * -10
-  );
-
-  // fire flicker
-  fireLight.intensity = 12 + Math.sin(t * 9) * 1.6 + Math.sin(t * 23.7) * 1.4 + Math.random() * 1.2;
-  lampA.intensity = 26 + Math.sin(t * 1.3) * 0.7;
-  lampB.intensity = 26 + Math.sin(t * 1.7) * 0.7;
-
-  // dust drift
-  const dp = dust.geometry.attributes.position;
-  for (let i = 0; i < dp.count; i++) {
-    let y = dp.getY(i) + 0.0014;
-    if (y > 6.4) y = 0.2;
-    dp.setY(i, y);
-    dp.setX(i, dp.getX(i) + Math.sin(t * 0.4 + i) * 0.0006);
+  // gentle wind sway on every plant
+  for (const [id, g] of plantMap) {
+    const s = g.userData.swaySeed;
+    g.rotation.z = Math.sin(t * 0.8 + s) * 0.025 + Math.sin(t * 2.1 + s * 2) * 0.008;
+    g.rotation.x = Math.cos(t * 0.6 + s) * 0.018;
+    if (g.userData.flower) g.userData.flower.rotation.z = Math.sin(t * 0.5 + s) * 0.1;
+    if (g.userData.sign) g.userData.sign.lookAt(camera.position.x, g.userData.sign.getWorldPosition(new THREE.Vector3()).y, camera.position.z);
+    const sel = id === selectedId || id === vinePending;
+    const ring = g.userData.ring;
+    ring.material.opacity += ((sel ? 0.55 + Math.sin(t * 3) * 0.2 : 0) - ring.material.opacity) * 0.1;
   }
-  dp.needsUpdate = true;
 
-  // selected card pulse + thread-pending pulse
-  for (const [id, c] of cardMap) {
-    const sel = id === selectedId, pend = id === threadPending;
-    const target = (sel || pend) ? 0.45 + Math.sin(t * 4) * 0.18 : 0;
-    c.userData.halo.material.opacity += (target - c.userData.halo.material.opacity) * 0.12;
-    const sc = (sel || pend) ? 1.07 : 1;
-    c.scale.setScalar(c.scale.x + (sc - c.scale.x) * 0.1);
+  // clouds drift
+  for (const c of clouds) {
+    c.position.x += c.userData.speed * 0.016;
+    if (c.position.x > 75) c.position.x = -75;
+  }
+
+  // fireflies wander & twinkle
+  if (fireflies.material.opacity > 0.05) {
+    const fp = fireflies.geometry.attributes.position;
+    for (let i = 0; i < fp.count; i++) {
+      fp.setX(i, fp.getX(i) + Math.sin(t * 0.7 + i * 1.3) * 0.004);
+      fp.setY(i, Math.max(0.3, fp.getY(i) + Math.cos(t * 0.9 + i * 2.1) * 0.003));
+      fp.setZ(i, fp.getZ(i) + Math.cos(t * 0.5 + i * 0.7) * 0.004);
+    }
+    fp.needsUpdate = true;
+    fireflies.material.opacity = dayPhase().fireflies * (0.55 + Math.sin(t * 2.3) * 0.35);
+  }
+
+  // butterflies flutter
+  for (const b of butterflies) {
+    const s = b.userData.seed;
+    b.userData.wl.rotation.y = Math.sin(t * 14 + s) * 0.9;
+    b.userData.wr.rotation.y = -Math.sin(t * 14 + s) * 0.9;
+    b.position.x += Math.sin(t * 0.31 + s) * 0.012;
+    b.position.z += Math.cos(t * 0.27 + s * 2) * 0.012;
+    b.position.y = 1.2 + Math.sin(t * 0.9 + s) * 0.5;
+    b.rotation.y = Math.atan2(Math.sin(t * 0.31 + s), Math.cos(t * 0.27 + s * 2));
   }
 
   renderer.render(scene, camera);
@@ -1104,17 +1301,6 @@ function fmtDate(ts) {
   return new Date(ts).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 }
 
-function facingBoard() {
-  const fwd = new THREE.Vector3(Math.sin(yaw) * -1, 0, Math.cos(yaw) * -1);
-  let best = BOARDS[0], bestDot = -2;
-  for (const B of BOARDS) {
-    const n = new THREE.Vector3(Math.sin(B.rotY), 0, Math.cos(B.rotY)); // into room
-    const d = fwd.dot(n.negate());
-    if (d > bestDot) { bestDot = d; best = B; }
-  }
-  return best;
-}
-
 function openProject(id) {
   selectedId = id;
   Sound.select();
@@ -1133,10 +1319,16 @@ function renderPanel() {
 
   const ts = tasksOf(p.id).sort((a, b) => a.done - b.done || b.createdAt - a.createdAt);
   const done = ts.filter(t => t.done).length;
+  const growth = growthOf(p);
 
   $('#p-name').textContent = p.name;
-  $('#p-meta').textContent = `pinned ${fmtDate(p.createdAt)} · ${p.board} wall · ${done}/${ts.length} done`;
-  $('#btn-arch').textContent = p.archived ? '↺ restore' : '🗄 archive';
+  $('#p-meta').textContent = `planted ${fmtDate(p.createdAt)} · ${done}/${ts.length} done${isWilted(p) ? ' · needs attention, it is wilting' : ''}`;
+  $('#growth-bar i').style.width = Math.round(growth * 100) + '%';
+  $('#growth-lbl').textContent =
+    growth >= 0.99 ? 'in full bloom ❀' :
+    growth > 0.5 ? 'budding, nearly there' :
+    growth > 0.2 ? 'growing steadily' : 'a young sprout';
+  $('#btn-arch').textContent = p.archived ? '↺ replant' : '✾ press';
 
   const list = $('#task-list');
   list.innerHTML = '';
@@ -1148,8 +1340,8 @@ function renderPanel() {
         <div class="check">${t.done ? '✓' : ''}</div>
         <div class="ttext" contenteditable="true" spellcheck="false"></div>
         <div class="task-icons">
-          <button class="tico link" title="Share with another project">⛓</button>
-          <button class="tico del" title="Delete task">✕</button>
+          <button class="tico link" title="Share with another plant">⚘</button>
+          <button class="tico del" title="Remove task">✕</button>
         </div>
       </div>
       <div class="task-tags"></div>
@@ -1157,7 +1349,6 @@ function renderPanel() {
     const txt = row.querySelector('.ttext');
     txt.textContent = t.text;
 
-    // dots for other projects this task belongs to
     const tags = row.querySelector('.task-tags');
     for (const pid of t.projectIds) {
       if (pid === p.id) continue;
@@ -1166,36 +1357,37 @@ function renderPanel() {
       const dot = document.createElement('div');
       dot.className = 'tag-dot';
       dot.style.background = other.color;
-      dot.title = 'also pinned to: ' + other.name;
+      dot.title = 'also feeds: ' + other.name;
       tags.appendChild(dot);
     }
 
     row.querySelector('.check').addEventListener('click', () => {
       t.done = !t.done;
-      save(); syncCards();
-      if (t.done) { Sound.complete(); toast('done, well done ✦'); } else Sound.click();
+      t.projectIds.forEach(pid => { const pp = proj(pid); if (pp) touch(pp); });
+      save(); syncPlants();
+      if (t.done) { Sound.complete(); toast('it grows ❀'); } else Sound.click();
       renderPanel();
     });
     txt.addEventListener('blur', () => {
       const v = txt.textContent.trim();
-      if (v && v !== t.text) { t.text = v; save(); Sound.click(); }
+      if (v && v !== t.text) { t.text = v; touch(p); save(); syncPlants(); Sound.click(); }
       else txt.textContent = t.text;
     });
     txt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); txt.blur(); } });
 
     row.querySelector('.del').addEventListener('click', () => {
       state.tasks = state.tasks.filter(x => x.id !== t.id);
-      save(); syncCards(); renderPanel(); Sound.remove();
+      touch(p);
+      save(); syncPlants(); renderPanel(); Sound.remove();
     });
 
-    // share-with-project chips
     const chips = row.querySelector('.link-chips');
     row.querySelector('.link').addEventListener('click', () => {
       if (chips.classList.contains('open')) { chips.classList.remove('open'); return; }
       chips.innerHTML = '';
       const others = state.projects.filter(x => !x.archived && x.id !== p.id);
       if (!others.length) {
-        chips.innerHTML = '<span style="font-size:12px;font-style:italic;color:var(--text-dim)">no other projects to share with</span>';
+        chips.innerHTML = '<span style="font-size:11.5px;font-style:italic;color:var(--ink-dim)">no other plants to share with</span>';
       }
       for (const o of others) {
         const ch = document.createElement('button');
@@ -1208,10 +1400,11 @@ function renderPanel() {
             toast('unshared');
           } else {
             t.projectIds.push(o.id);
-            toast(`shared with ${o.name} ✦`);
-            Sound.thread();
+            touch(o);
+            toast(`now feeds ${o.name} ❀`);
+            Sound.vine();
           }
-          save(); syncCards(); renderPanel();
+          save(); syncPlants(); renderPanel();
         });
         chips.appendChild(ch);
       }
@@ -1222,17 +1415,16 @@ function renderPanel() {
     list.appendChild(row);
   }
   if (!ts.length) {
-    list.innerHTML = '<div style="color:var(--text-dim);font-style:italic;text-align:center;padding:18px;font-size:14px">a blank page, full of possibility</div>';
+    list.innerHTML = '<div style="color:var(--ink-dim);font-style:italic;text-align:center;padding:18px;font-size:13.5px">freshly planted, waiting for its first task</div>';
   }
 }
 
-/* panel static handlers */
 $('#panel-close').addEventListener('click', () => { closePanel(); Sound.click(); });
 
 $('#p-name').addEventListener('blur', () => {
   const p = proj(selectedId); if (!p) return;
   const v = $('#p-name').textContent.trim();
-  if (v && v !== p.name) { p.name = v; save(); syncCards(); toast('renamed'); Sound.click(); }
+  if (v && v !== p.name) { p.name = v; touch(p); save(); syncPlants(); toast('renamed'); Sound.click(); }
   else $('#p-name').textContent = p.name;
 });
 $('#p-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); } });
@@ -1240,14 +1432,14 @@ $('#p-name').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preve
 $('#btn-color').addEventListener('click', () => {
   const p = proj(selectedId); if (!p) return;
   p.color = PALETTE[(PALETTE.indexOf(p.color) + 1) % PALETTE.length];
-  save(); syncCards(); renderPanel(); Sound.click();
+  save(); syncPlants(); renderPanel(); Sound.click();
 });
 
 $('#btn-arch').addEventListener('click', () => {
   const p = proj(selectedId); if (!p) return;
   p.archived = !p.archived;
-  save(); syncCards(); renderDrawer();
-  toast(p.archived ? 'filed away in the drawer' : 'back on the wall');
+  save(); syncPlants(); renderDrawer();
+  toast(p.archived ? 'pressed between the pages' : 'replanted in the garden');
   Sound.remove();
   if (p.archived) closePanel(); else renderPanel();
 });
@@ -1256,14 +1448,14 @@ $('#btn-del').addEventListener('click', e => {
   const btn = e.currentTarget;
   const p = proj(selectedId); if (!p) return;
   if (!btn.classList.contains('confirm')) {
-    btn.classList.add('confirm'); btn.textContent = '✕ certain?';
-    setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = '✕ burn it'; }, 2600);
+    btn.classList.add('confirm'); btn.textContent = '♻ certain?';
+    setTimeout(() => { btn.classList.remove('confirm'); btn.textContent = '♻ compost'; }, 2600);
     return;
   }
   deleteProject(p.id);
-  btn.classList.remove('confirm'); btn.textContent = '✕ burn it';
+  btn.classList.remove('confirm'); btn.textContent = '♻ compost';
   closePanel();
-  toast('cast into the fire'); Sound.remove();
+  toast('returned to the soil'); Sound.remove();
 });
 
 function deleteProject(id) {
@@ -1272,78 +1464,71 @@ function deleteProject(id) {
     .map(t => ({ ...t, projectIds: t.projectIds.filter(x => x !== id) }))
     .filter(t => t.projectIds.length);
   state.connections = state.connections.filter(([a, b]) => a !== id && b !== id);
-  save(); syncCards(); renderDrawer();
+  save(); syncPlants(); renderDrawer();
 }
 
-/* add task */
 function addTask() {
   const p = proj(selectedId); if (!p) return;
   const input = $('#task-input');
   const v = input.value.trim();
   if (!v) return;
   state.tasks.push({ id: uid(), text: v, done: false, createdAt: Date.now(), projectIds: [p.id] });
+  touch(p);
   input.value = '';
-  save(); syncCards(); renderPanel(); Sound.create();
+  save(); syncPlants(); renderPanel(); Sound.create();
   input.focus();
 }
 $('#task-add').addEventListener('click', addTask);
 $('#task-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTask(); });
 
-/* add project: pinned to the wall you are facing */
 function addProject() {
   const input = $('#proj-input');
   const v = input.value.trim();
   if (!v) return;
-  const B = facingBoard();
   const used = state.projects.map(p => p.color);
   const color = PALETTE.find(c => !used.includes(c)) || PALETTE[state.projects.length % PALETTE.length];
-  const p = {
-    id: uid(), name: v, color, archived: false, createdAt: Date.now(),
-    board: B.id,
-    u: (Math.random() - 0.5) * (B.w - CARD_W - 1),
-    v: (Math.random() - 0.5) * (B.h - CARD_H - 1),
-  };
+  const s = spot(state.projects.length);
+  const p = { id: uid(), name: v, color, archived: false, createdAt: Date.now(), lastActive: Date.now(), x: s.x, z: s.z };
   state.projects.push(p);
   input.value = '';
-  save(); syncCards();
+  save(); syncPlants();
   openProject(p.id);
-  toast(`pinned to the ${B.id} wall ✦`);
+  toast('a seed takes root ❀');
   Sound.create();
 }
 $('#proj-input').addEventListener('keydown', e => { if (e.key === 'Enter') addProject(); });
 
-/* thread mode */
-$('#thread-btn').addEventListener('click', e => {
-  threadMode = !threadMode;
-  threadPending = null;
-  e.currentTarget.classList.toggle('active', threadMode);
-  toast(threadMode ? 'thread in hand - click two cards' : 'thread set down');
+$('#vine-btn').addEventListener('click', e => {
+  vineMode = !vineMode;
+  vinePending = null;
+  e.currentTarget.classList.toggle('active', vineMode);
+  toast(vineMode ? 'vine in hand - touch two plants' : 'vine set down');
   Sound.click();
 });
 
-/* archive drawer */
 function renderDrawer() {
   const list = $('#drawer-list');
   const arch = state.projects.filter(p => p.archived);
   list.innerHTML = '';
-  if (!arch.length) list.innerHTML = '<div class="empty">the drawer is empty</div>';
+  if (!arch.length) list.innerHTML = '<div class="empty">no flowers pressed yet</div>';
   for (const p of arch) {
     const row = document.createElement('div');
     row.className = 'arch-item';
     row.innerHTML = `
       <div class="tag-dot" style="background:${p.color};margin:0"></div>
       <div class="aname"></div>
-      <button class="mini-btn">↺ restore</button>
+      <button class="mini-btn">↺ replant</button>
       <button class="mini-btn danger">✕</button>`;
     row.querySelector('.aname').textContent = p.name;
     row.querySelectorAll('button')[0].addEventListener('click', () => {
       p.archived = false;
-      save(); syncCards(); renderDrawer();
-      toast('back on the wall'); Sound.create();
+      touch(p);
+      save(); syncPlants(); renderDrawer();
+      toast('replanted in the garden'); Sound.create();
     });
     row.querySelectorAll('button')[1].addEventListener('click', () => {
       deleteProject(p.id);
-      toast('cast into the fire'); Sound.remove();
+      toast('returned to the soil'); Sound.remove();
     });
     list.appendChild(row);
   }
@@ -1354,32 +1539,27 @@ $('#drawer-btn').addEventListener('click', () => {
   Sound.click();
 });
 
-/* sound toggle */
 $('#snd-btn').addEventListener('click', e => {
   Sound.init();
   const on = Sound.toggle();
   e.currentTarget.classList.toggle('off', !on);
-  toast(on ? 'the room hums softly' : 'silence');
+  toast(on ? 'the garden hums' : 'hush');
 });
 
-/* clock */
 setInterval(() => {
   const d = new Date();
   $('#clock').textContent = d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
     + ' · ' + d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 }, 1000);
 
-/* boot */
 $('#boot').addEventListener('click', () => {
   Sound.init();
   $('#boot').classList.add('hidden');
   $('#hud').classList.add('live');
 }, { once: true });
 
-/* redraw card text once the handwriting font is in */
-document.fonts.ready.then(() => syncCards());
-
-syncCards();
+document.fonts.ready.then(() => syncPlants());
+syncPlants();
 renderDrawer();
 </script>
 </body>

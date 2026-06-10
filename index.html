@@ -358,6 +358,7 @@
 <body>
 
 <canvas id="scene"></canvas>
+<div id="vignette" style="position:fixed;inset:0;z-index:5;pointer-events:none;background:radial-gradient(ellipse at center, transparent 52%, rgba(50,55,30,0.22) 100%)"></div>
 
 <div id="boot">
   <div class="seed"></div>
@@ -386,6 +387,7 @@
     </div>
     <div class="p-actions">
       <button class="mini-btn" id="btn-color">✿ petals</button>
+      <button class="mini-btn" id="btn-species">⚘ form</button>
       <button class="mini-btn" id="btn-arch">✾ press</button>
       <button class="mini-btn danger" id="btn-del">♻ compost</button>
     </div>
@@ -649,16 +651,28 @@ function tex(w, h, draw) {
 }
 
 const grassTex = tex(512, 512, (g, w, h) => {
-  g.fillStyle = '#6f9c55'; g.fillRect(0, 0, w, h);
-  for (let i = 0; i < 9000; i++) {
+  g.fillStyle = '#7cb163'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < 6000; i++) {
     const v = Math.random();
-    g.fillStyle = `rgba(${60 + v*70|0},${120 + v*60|0},${55 + v*40|0},0.4)`;
-    g.fillRect(Math.random() * w, Math.random() * h, 2.5, 2.5);
+    g.fillStyle = `rgba(${90 + v*60|0},${150 + v*50|0},${75 + v*40|0},0.35)`;
+    g.fillRect(Math.random() * w, Math.random() * h, 3, 3);
   }
-  g.strokeStyle = 'rgba(50,90,40,0.3)';
-  for (let i = 0; i < 700; i++) {
+  g.strokeStyle = 'rgba(70,120,55,0.3)';
+  for (let i = 0; i < 500; i++) {
     const x = Math.random() * w, y = Math.random() * h;
     g.beginPath(); g.moveTo(x, y); g.lineTo(x + (Math.random()-0.5)*4, y - 4 - Math.random()*5); g.stroke();
+  }
+  // wildflowers sprinkled through the lawn
+  for (let i = 0; i < 70; i++) {
+    const x = Math.random() * w, y = Math.random() * h;
+    const c = ['#ffffff', '#ffe9a8', '#f7c8d8', '#cfe3ff'][i % 4];
+    g.fillStyle = c;
+    for (let k = 0; k < 5; k++) {
+      const a = (k / 5) * Math.PI * 2;
+      g.beginPath(); g.arc(x + Math.cos(a) * 2.6, y + Math.sin(a) * 2.6, 1.7, 0, 7); g.fill();
+    }
+    g.fillStyle = '#f0c040';
+    g.beginPath(); g.arc(x, y, 1.5, 0, 7); g.fill();
   }
 });
 grassTex.wrapS = grassTex.wrapT = THREE.RepeatWrapping;
@@ -761,6 +775,10 @@ const canvas = document.getElementById('scene');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.2;
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 200);
 
@@ -778,7 +796,7 @@ window.addEventListener('resize', resize);
 resize();
 
 const PHASE = dayPhase();
-scene.fog = new THREE.FogExp2(PHASE.fog, 0.016);
+scene.fog = new THREE.FogExp2(PHASE.fog, 0.0085);
 scene.background = new THREE.Color(PHASE.sky);
 
 // Sky dome with gradient
@@ -802,6 +820,12 @@ const hemi = new THREE.HemisphereLight(PHASE.sky, 0x55683f, PHASE.amb);
 scene.add(hemi);
 const sun = new THREE.DirectionalLight(PHASE.sun, 1.35);
 sun.position.set(14, 20, 8);
+sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
+sun.shadow.camera.far = 60;
+sun.shadow.bias = -0.0004;
 scene.add(sun);
 
 // Sun / moon glow sprite
@@ -828,24 +852,30 @@ function glowTex(inner, outer) {
 // Clouds
 const clouds = [];
 {
-  const cloudT = glowTex('rgba(255,255,255,0.75)', 'rgba(255,255,255,0.22)');
-  for (let i = 0; i < 9; i++) {
-    const s = new THREE.Sprite(new THREE.SpriteMaterial({
-      map: cloudT, transparent: true, depthWrite: false,
-      opacity: PHASE.name === 'night' ? 0.12 : 0.5,
-    }));
-    const sc = 9 + Math.random() * 16;
-    s.scale.set(sc, sc * 0.42, 1);
-    s.position.set((Math.random() - 0.5) * 130, 22 + Math.random() * 16, (Math.random() - 0.5) * 130);
-    s.userData.speed = 0.12 + Math.random() * 0.25;
-    scene.add(s);
-    clouds.push(s);
+  const cloudT = glowTex('rgba(255,255,255,0.9)', 'rgba(255,255,255,0.3)');
+  for (let i = 0; i < 7; i++) {
+    const grp = new THREE.Group();
+    const puffs = 3 + Math.floor(Math.random() * 3);
+    for (let k = 0; k < puffs; k++) {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({
+        map: cloudT, transparent: true, depthWrite: false, opacity: 0.55, fog: false,
+      }));
+      const sc = 7 + Math.random() * 9;
+      s.scale.set(sc, sc * 0.55, 1);
+      s.position.set((k - puffs / 2) * 5.5 + (Math.random() - 0.5) * 3, (Math.random() - 0.5) * 2.2, (Math.random() - 0.5) * 3);
+      grp.add(s);
+    }
+    grp.position.set((Math.random() - 0.5) * 140, 24 + Math.random() * 14, (Math.random() - 0.5) * 140);
+    grp.userData.speed = 0.12 + Math.random() * 0.25;
+    scene.add(grp);
+    clouds.push(grp);
   }
 }
 
 // Ground
 const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48), new THREE.MeshLambertMaterial({ map: grassTex }));
 ground.rotation.x = -Math.PI / 2;
+ground.receiveShadow = true;
 scene.add(ground);
 
 // Stone wall ring around the garden
@@ -863,6 +893,64 @@ scene.add(ground);
   cap.rotation.x = Math.PI / 2;
   cap.position.y = 0.86;
   scene.add(cap);
+}
+
+// Rolling hills on the horizon
+for (let i = 0; i < 7; i++) {
+  const hill = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 24, 16),
+    new THREE.MeshLambertMaterial({ color: [0x8cb87a, 0x7fae70, 0x97c285][i % 3] })
+  );
+  const a = (i / 7) * Math.PI * 2 + 0.4;
+  hill.scale.set(26 + (i % 3) * 10, 6.5 + (i % 2) * 3.5, 18);
+  hill.position.set(Math.cos(a) * 48, -1.2, Math.sin(a) * 48);
+  scene.add(hill);
+}
+
+// Trees beyond the wall
+function makeTree(x, z, s) {
+  const t = new THREE.Group();
+  const trunk = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.09 * s, 0.16 * s, 1.6 * s, 7),
+    new THREE.MeshLambertMaterial({ color: 0x6e4f32 })
+  );
+  trunk.position.y = 0.8 * s;
+  t.add(trunk);
+  const greens = [0x4e8a40, 0x5f9c4e, 0x6fae5c];
+  for (let k = 0; k < 3; k++) {
+    const blob = new THREE.Mesh(
+      new THREE.IcosahedronGeometry((0.75 - k * 0.14) * s, 1),
+      new THREE.MeshLambertMaterial({ color: greens[(k + (x * 7 | 0)) % 3] })
+    );
+    blob.position.set((Math.sin(x + k * 4) * 0.3) * s, (1.55 + k * 0.5) * s, (Math.cos(z + k * 3) * 0.3) * s);
+    t.add(blob);
+  }
+  t.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  t.position.set(x, 0, z);
+  t.rotation.y = x + z;
+  scene.add(t);
+}
+for (let i = 0; i < 15; i++) {
+  const a = (i / 15) * Math.PI * 2 + (i % 3) * 0.13;
+  const r = GARDEN_R + 5.5 + (i % 4) * 2.6;
+  makeTree(Math.cos(a) * r, Math.sin(a) * r, 0.9 + (i % 3) * 0.45);
+}
+
+// Stepping-stone path winding to the centre
+for (let i = 0; i < 8; i++) {
+  const f = i / 7;
+  const stone = new THREE.Mesh(
+    new THREE.CircleGeometry(0.42 - f * 0.08, 18),
+    new THREE.MeshLambertMaterial({ color: i % 2 ? 0xb3aa96 : 0xa49b87 })
+  );
+  stone.rotation.x = -Math.PI / 2;
+  stone.rotation.z = i * 1.7;
+  stone.scale.x = 1.35;
+  const a = 1.95 + Math.sin(f * 4.2) * 0.16;
+  const r = (GARDEN_R + 1.4) * (1 - f) + 1.2 * f;
+  stone.position.set(Math.cos(a) * r, 0.025, Math.sin(a) * r);
+  stone.receiveShadow = true;
+  scene.add(stone);
 }
 
 // Pond
@@ -967,89 +1055,192 @@ function isWilted(p) {
   return Date.now() - (p.lastActive || 0) > 7 * 24 * 3600 * 1000;
 }
 
+const SPECIES = ['bloom', 'shrub', 'spire', 'fern', 'sapling'];
+const SPECIES_LABEL = { bloom: 'flowering stalk', shrub: 'berry shrub', spire: 'lavender spire', fern: 'garden fern', sapling: 'young tree' };
+function speciesOf(p) {
+  if (SPECIES.includes(p.species)) return p.species;
+  const seed = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0);
+  return SPECIES[seed % SPECIES.length];
+}
+
 function buildPlant(p) {
   const grp = new THREE.Group();
   const growth = growthOf(p);
   const wilt = isWilted(p);
   const seed = [...p.id].reduce((a, c) => a + c.charCodeAt(0), 0);
   const rnd = (i) => { const x = Math.sin(seed * 37.7 + i * 17.3) * 10000; return x - Math.floor(x); };
-
-  // dirt mound
-  const mound = new THREE.Mesh(
-    new THREE.SphereGeometry(0.55, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
-    new THREE.MeshLambertMaterial({ color: 0x5d4530 })
-  );
-  mound.scale.y = 0.35;
-  grp.add(mound);
-
-  // stem: curved tube, taller with growth
-  const H = 0.5 + growth * 2.3;
-  const bend = wilt ? 0.9 : 0.22;
-  const pts = [];
-  for (let i = 0; i <= 6; i++) {
-    const f = i / 6;
-    pts.push(new THREE.Vector3(
-      Math.sin(f * 2.2 + rnd(1) * 4) * 0.1 * f + (wilt ? f * f * bend : 0),
-      f * H,
-      Math.cos(f * 1.8 + rnd(2) * 4) * 0.1 * f
-    ));
-  }
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const stemColor = wilt ? 0x8a8a52 : 0x4d7d40;
-  const stem = new THREE.Mesh(
-    new THREE.TubeGeometry(curve, 12, 0.055 - growth * 0.012, 6),
-    new THREE.MeshLambertMaterial({ color: stemColor })
-  );
-  grp.add(stem);
-
-  // leaves along the stem
-  const nLeaves = 2 + Math.floor(growth * 7);
-  const leafMat = (k) => new THREE.MeshLambertMaterial({
+  const species = speciesOf(p);
+  const leafTint = wilt ? 0xb8b87a : 0xffffff;
+  const stemCol = wilt ? 0x8a8a52 : 0x4d7d40;
+  const greens = wilt ? [0xa8a86a, 0x9a9a60, 0x8a8a52] : [0x5a8f48, 0x6da257, 0x4d7d40];
+  const lam = c => new THREE.MeshLambertMaterial({ color: c });
+  const leafMat = k => new THREE.MeshLambertMaterial({
     map: LEAF_TEXTURES[k % LEAF_TEXTURES.length],
-    transparent: true, alphaTest: 0.2, side: THREE.DoubleSide,
-    color: wilt ? 0xb8b87a : 0xffffff,
+    transparent: true, alphaTest: 0.2, side: THREE.DoubleSide, color: leafTint,
   });
-  for (let i = 0; i < nLeaves; i++) {
-    const f = 0.25 + (i / nLeaves) * 0.65;
-    const at = curve.getPoint(f);
-    const size = 0.34 + rnd(i + 5) * 0.22 + growth * 0.1;
-    const leaf = new THREE.Mesh(new THREE.PlaneGeometry(size, size), leafMat(i));
-    leaf.position.copy(at);
-    const ang = i * 2.4 + rnd(i) * 0.8;
-    leaf.position.x += Math.cos(ang) * 0.16;
-    leaf.position.z += Math.sin(ang) * 0.16;
-    leaf.rotation.set(wilt ? 0.9 : 0.45 + rnd(i + 9) * 0.3, ang, 0);
-    grp.add(leaf);
-  }
 
-  // bloom at the top once growth passes half
-  if (growth > 0.5) {
-    const bloomScale = (growth - 0.5) * 2;  // 0..1
+  // soil bed + mound
+  const soil = new THREE.Mesh(new THREE.CircleGeometry(0.85, 24), lam(0x6b5138));
+  soil.rotation.x = -Math.PI / 2; soil.position.y = 0.015;
+  soil.receiveShadow = true;
+  const mound = new THREE.Mesh(
+    new THREE.SphereGeometry(0.42, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2),
+    lam(0x5d4530)
+  );
+  mound.scale.y = 0.3;
+  grp.add(soil, mound);
+
+  let H = 1;  // top height, used for vines and picking
+
+  if (species === 'bloom') {
+    H = 0.6 + growth * 2.2;
+    const pts = [];
+    for (let i = 0; i <= 6; i++) {
+      const f = i / 6;
+      pts.push(new THREE.Vector3(
+        Math.sin(f * 2.2 + rnd(1) * 4) * 0.1 * f + (wilt ? f * f * 0.9 : 0),
+        f * H,
+        Math.cos(f * 1.8 + rnd(2) * 4) * 0.1 * f
+      ));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    grp.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.05, 6), lam(stemCol)));
+    const nLeaves = 2 + Math.floor(growth * 6);
+    for (let i = 0; i < nLeaves; i++) {
+      const f = 0.22 + (i / nLeaves) * 0.6;
+      const size = 0.32 + rnd(i + 5) * 0.2 + growth * 0.1;
+      const leaf = new THREE.Mesh(new THREE.PlaneGeometry(size, size), leafMat(i));
+      leaf.position.copy(curve.getPoint(f));
+      const ang = i * 2.4 + rnd(i) * 0.8;
+      leaf.position.x += Math.cos(ang) * 0.16;
+      leaf.position.z += Math.sin(ang) * 0.16;
+      leaf.rotation.set(wilt ? 0.9 : 0.45 + rnd(i + 9) * 0.3, ang, 0);
+      grp.add(leaf);
+    }
     const top = curve.getPoint(1);
-    const flower = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.9 * bloomScale, 0.9 * bloomScale),
-      new THREE.MeshBasicMaterial({ map: getFlowerTex(p.color), transparent: true, alphaTest: 0.1, side: THREE.DoubleSide })
-    );
-    flower.position.copy(top).y += 0.12;
-    grp.add(flower);
-    grp.userData.flower = flower;
-    // buds for partial growth
-    if (growth < 1) {
-      const bud = new THREE.Mesh(
-        new THREE.SphereGeometry(0.09, 10, 10),
-        new THREE.MeshLambertMaterial({ color: p.color })
-      );
-      bud.position.copy(curve.getPoint(0.85));
-      bud.position.x += 0.14;
+    if (growth > 0.45) {
+      const bs = Math.min(1, (growth - 0.45) * 1.9) * (0.8 + rnd(7) * 0.3);
+      const fmat = new THREE.MeshBasicMaterial({ map: getFlowerTex(p.color), transparent: true, alphaTest: 0.1, side: THREE.DoubleSide });
+      const f1 = new THREE.Mesh(new THREE.PlaneGeometry(bs, bs), fmat);
+      f1.position.copy(top).y += 0.1;
+      const f2 = f1.clone();
+      f2.rotation.y = Math.PI / 2;
+      grp.add(f1, f2);
+      grp.userData.flower = f1;
+    } else {
+      const bud = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.2, 8), lam(p.color));
+      bud.position.copy(top);
       grp.add(bud);
     }
-  } else {
-    const bud = new THREE.Mesh(
-      new THREE.ConeGeometry(0.08, 0.2, 8),
-      new THREE.MeshLambertMaterial({ color: p.color })
-    );
-    bud.position.copy(curve.getPoint(1));
-    grp.add(bud);
+  }
+
+  else if (species === 'shrub') {
+    H = 0.6 + growth * 0.9;
+    const blobs = 3 + Math.floor(growth * 4);
+    for (let i = 0; i < blobs; i++) {
+      const r = 0.24 + rnd(i + 3) * 0.16 + growth * 0.15;
+      const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), lam(greens[i % greens.length]));
+      const a = rnd(i) * Math.PI * 2;
+      blob.position.set(
+        Math.cos(a) * 0.3 * rnd(i + 4),
+        0.28 + rnd(i + 6) * H * 0.75,
+        Math.sin(a) * 0.3 * rnd(i + 8)
+      );
+      grp.add(blob);
+    }
+    if (growth > 0.4) {
+      const k = Math.floor((growth - 0.35) * 16);
+      for (let i = 0; i < k; i++) {
+        const berry = new THREE.Mesh(new THREE.SphereGeometry(0.05, 8, 8), lam(p.color));
+        const a = rnd(i + 20) * Math.PI * 2, ph = rnd(i + 30) * Math.PI;
+        const r2 = 0.38 + growth * 0.26;
+        berry.position.set(
+          Math.cos(a) * Math.sin(ph) * r2,
+          0.42 + Math.cos(ph) * r2 * 0.6 + H * 0.25,
+          Math.sin(a) * Math.sin(ph) * r2
+        );
+        grp.add(berry);
+      }
+    }
+  }
+
+  else if (species === 'spire') {
+    const stems = 4 + Math.floor(growth * 4);
+    for (let i = 0; i < stems; i++) {
+      const h = (0.55 + growth * 1.5) * (0.72 + rnd(i) * 0.45);
+      H = Math.max(H, h);
+      const a = (i / stems) * Math.PI * 2 + rnd(i + 2);
+      const tilt = 0.12 + rnd(i + 4) * 0.16 + (wilt ? 0.35 : 0);
+      const sg = new THREE.Group();
+      sg.position.set(Math.cos(a) * 0.13, 0, Math.sin(a) * 0.13);
+      sg.rotation.set(-Math.sin(a) * tilt, 0, Math.cos(a) * tilt);
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.026, h, 5), lam(stemCol));
+      stem.position.y = h / 2;
+      const headH = 0.14 + growth * 0.22;
+      const head = new THREE.Mesh(
+        new THREE.CapsuleGeometry(0.05 + growth * 0.025, headH, 3, 8),
+        lam(growth > 0.3 ? p.color : 0x6da257)
+      );
+      head.position.y = h + headH * 0.4;
+      sg.add(stem, head);
+      grp.add(sg);
+    }
+  }
+
+  else if (species === 'fern') {
+    H = 0.7 + growth * 0.8;
+    const fronds = 5 + Math.floor(growth * 5);
+    for (let i = 0; i < fronds; i++) {
+      const size = 0.55 + growth * 0.5 + rnd(i + 3) * 0.2;
+      const fg = new THREE.Group();
+      fg.rotation.y = (i / fronds) * Math.PI * 2 + rnd(i) * 0.5;
+      const leaf = new THREE.Mesh(new THREE.PlaneGeometry(size * 0.65, size * 1.4), leafMat(i));
+      leaf.position.set(0, size * 0.5, 0.22);
+      leaf.rotation.x = -(0.55 + rnd(i + 7) * 0.4 + (wilt ? 0.45 : 0));
+      fg.add(leaf);
+      grp.add(fg);
+    }
+    if (growth > 0.75) {
+      const bs = (growth - 0.75) * 4 * 0.55;
+      const fmat = new THREE.MeshBasicMaterial({ map: getFlowerTex(p.color), transparent: true, alphaTest: 0.1, side: THREE.DoubleSide });
+      const f1 = new THREE.Mesh(new THREE.PlaneGeometry(bs, bs), fmat);
+      f1.position.y = H * 0.75;
+      const f2 = f1.clone();
+      f2.rotation.y = Math.PI / 2;
+      grp.add(f1, f2);
+      grp.userData.flower = f1;
+    }
+  }
+
+  else { // sapling
+    H = 0.9 + growth * 1.9;
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.1, H, 7), lam(0x7a5c3a));
+    trunk.position.y = H / 2;
+    trunk.rotation.z = (rnd(1) - 0.5) * 0.12 + (wilt ? 0.18 : 0);
+    grp.add(trunk);
+    const blobs = 2 + Math.floor(growth * 3);
+    for (let i = 0; i < blobs; i++) {
+      const r = 0.26 + rnd(i + 3) * 0.14 + growth * 0.2;
+      const blob = new THREE.Mesh(new THREE.IcosahedronGeometry(r, 1), lam(greens[i % greens.length]));
+      blob.position.set(
+        (rnd(i + 5) - 0.5) * 0.7,
+        H - 0.1 + (rnd(i + 6) - 0.3) * 0.5,
+        (rnd(i + 7) - 0.5) * 0.7
+      );
+      grp.add(blob);
+    }
+    if (growth > 0.55) {
+      const k = Math.floor((growth - 0.5) * 20);
+      for (let i = 0; i < k; i++) {
+        const blossom = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), lam(p.color));
+        blossom.position.set(
+          (rnd(i + 40) - 0.5) * 1.1,
+          H - 0.1 + (rnd(i + 50) - 0.3) * 0.7,
+          (rnd(i + 60) - 0.5) * 1.1
+        );
+        grp.add(blossom);
+      }
+    }
   }
 
   // wooden sign
@@ -1080,6 +1271,9 @@ function buildPlant(p) {
   ring.rotation.x = Math.PI / 2;
   ring.position.y = 0.06;
   grp.add(ring);
+
+  grp.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  soil.castShadow = false; ring.castShadow = false; pick.castShadow = false;
 
   grp.userData.projectId = p.id;
   grp.userData.pick = pick;
@@ -1318,7 +1512,7 @@ function renderPanel() {
   const growth = growthOf(p);
 
   $('#p-name').textContent = p.name;
-  $('#p-meta').textContent = `planted ${fmtDate(p.createdAt)} · ${done}/${ts.length} done${isWilted(p) ? ' · needs attention, it is wilting' : ''}`;
+  $('#p-meta').textContent = `a ${SPECIES_LABEL[speciesOf(p)]} · planted ${fmtDate(p.createdAt)} · ${done}/${ts.length} done${isWilted(p) ? ' · needs attention, it is wilting' : ''}`;
   $('#growth-bar i').style.width = Math.round(growth * 100) + '%';
   $('#growth-lbl').textContent =
     growth >= 0.99 ? 'in full bloom ❀' :
@@ -1431,6 +1625,14 @@ $('#btn-color').addEventListener('click', () => {
   save(); syncPlants(); renderPanel(); Sound.click();
 });
 
+$('#btn-species').addEventListener('click', () => {
+  const p = proj(selectedId); if (!p) return;
+  p.species = SPECIES[(SPECIES.indexOf(speciesOf(p)) + 1) % SPECIES.length];
+  save(); syncPlants(); renderPanel();
+  toast('it becomes a ' + SPECIES_LABEL[p.species]);
+  Sound.rustle();
+});
+
 $('#btn-arch').addEventListener('click', () => {
   const p = proj(selectedId); if (!p) return;
   p.archived = !p.archived;
@@ -1484,7 +1686,8 @@ function addProject() {
   const used = state.projects.map(p => p.color);
   const color = PALETTE.find(c => !used.includes(c)) || PALETTE[state.projects.length % PALETTE.length];
   const s = spot(state.projects.length);
-  const p = { id: uid(), name: v, color, archived: false, createdAt: Date.now(), lastActive: Date.now(), x: s.x, z: s.z };
+  const species = SPECIES[state.projects.length % SPECIES.length];
+  const p = { id: uid(), name: v, color, species, archived: false, createdAt: Date.now(), lastActive: Date.now(), x: s.x, z: s.z };
   state.projects.push(p);
   input.value = '';
   save(); syncPlants();

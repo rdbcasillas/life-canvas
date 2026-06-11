@@ -506,6 +506,142 @@
   #idea-input::placeholder { color: rgba(74,68,58,0.32); }
   #idea-input:focus { border-bottom-color: #e8c984; }
 
+  /* ---------- Focus card ---------- */
+  #focus-veil {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(243, 237, 224, 0.55);
+    backdrop-filter: blur(3px) saturate(0.85);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+  #focus-veil.show { opacity: 1; pointer-events: auto; }
+  #focus-card {
+    position: fixed; z-index: 61;
+    top: 50%; left: 50%;
+    width: min(480px, 86vw);
+    max-height: 82vh;
+    background: #fffdf6;
+    border-radius: 8px;
+    box-shadow: 0 6px 16px rgba(90,75,50,0.18), 0 34px 90px rgba(90,75,50,0.38);
+    padding: 20px 24px 22px;
+    display: none;
+    flex-direction: column;
+    opacity: 0;
+    transform: translate(-50%, -50%);
+  }
+  #focus-card.show { display: flex; }
+  #fc-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  #fc-tag {
+    font-family: 'Nunito', sans-serif;
+    font-size: 11px; font-weight: 800;
+    letter-spacing: 0.06em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: var(--ink-soft);
+    max-width: 50%;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  #fc-pin {
+    margin-left: auto;
+    background: none;
+    border: 1.5px solid rgba(160, 140, 100, 0.3);
+    border-radius: 999px;
+    padding: 4px 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 11.5px; font-weight: 800;
+    color: var(--ink-faint);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  #fc-pin .dot { width: 9px; height: 9px; border-radius: 50%; background: rgba(74,68,58,0.25); transition: all 0.2s; }
+  #fc-pin.on { border-color: rgba(192,57,43,0.5); color: #a83a2b; background: rgba(192,57,43,0.06); }
+  #fc-pin.on .dot { background: #c0392b; box-shadow: 0 0 0 3px rgba(192,57,43,0.18); }
+  #fc-close { background: none; border: none; font-size: 16px; color: rgba(74,68,58,0.4); cursor: pointer; padding: 2px 6px; }
+  #fc-close:hover { color: #c0392b; }
+  #fc-title {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 27px;
+    line-height: 1.15;
+    outline: none;
+    cursor: text;
+    border-radius: 4px;
+    overflow-wrap: break-word;
+  }
+  #fc-title:focus { background: rgba(255, 255, 255, 0.8); }
+  #fc-dates {
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    margin: 2px 0 14px;
+  }
+  #fc-subs { display: flex; flex-direction: column; gap: 2px; overflow-y: auto; min-height: 0; }
+  .sub { display: flex; align-items: flex-start; gap: 8px; padding: 3px 4px; border-radius: 5px; }
+  .sub:hover { background: rgba(160, 140, 100, 0.08); }
+  .sub .tcheck { width: 15px; height: 15px; margin-top: 4px; font-size: 9px; }
+  .sub.done .stext { text-decoration: line-through; opacity: 0.5; }
+  .stext {
+    flex: 1;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 17px;
+    line-height: 1.3;
+    outline: none; cursor: text;
+    min-width: 0;
+    overflow-wrap: break-word;
+    border-radius: 3px;
+  }
+  .stext:focus { background: rgba(255,255,255,0.7); }
+  .sdel { background: none; border: none; color: rgba(74,68,58,0.35); cursor: pointer; font-size: 12px; opacity: 0; padding: 2px 4px; }
+  .sub:hover .sdel { opacity: 1; }
+  .sdel:hover { color: #c0392b; }
+  #fc-add-sub {
+    background: none; border: none;
+    border-bottom: 2px dashed rgba(160, 140, 100, 0.3);
+    font-family: 'Patrick Hand', cursive;
+    font-size: 16px;
+    color: var(--ink);
+    outline: none;
+    padding: 5px 4px;
+    margin: 4px 0 14px;
+  }
+  #fc-add-sub::placeholder { color: rgba(74,68,58,0.32); }
+  #fc-add-sub:focus { border-bottom-color: var(--accent); }
+  #fc-notes {
+    min-height: 96px;
+    max-height: 220px;
+    overflow-y: auto;
+    outline: none; cursor: text;
+    font-family: 'Patrick Hand', cursive;
+    font-size: 16.5px;
+    line-height: 26px;
+    border-radius: 4px;
+    background: repeating-linear-gradient(transparent, transparent 25px, rgba(160,140,100,0.22) 25px, rgba(160,140,100,0.22) 26px);
+  }
+  #fc-notes:empty::before { content: 'thoughts, scribbles, anything…'; color: rgba(74,68,58,0.3); }
+
+  /* indicators on the task row */
+  .tchip {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px; font-weight: 800;
+    color: var(--ink-faint);
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 999px;
+    padding: 1px 6px;
+    margin-top: 4px;
+    flex-shrink: 0;
+  }
+  .tpindot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #c0392b;
+    box-shadow: 0 0 0 2.5px rgba(192, 57, 43, 0.2);
+    flex-shrink: 0;
+    margin-top: 8px;
+  }
+  .task.current { background: rgba(255, 255, 255, 0.45); }
+
   /* ---------- Toast & hint ---------- */
   #toast {
     position: fixed;
@@ -574,10 +710,25 @@
 
 <div id="hint">
   drag the canvas to wander · scroll to zoom · drag notes to arrange · corner to resize<br>
-  ⚯ on a task, then ⚯ on another, ties a string · click a string to cut it · ✎ labels name areas of the board
+  ⚯ on a task, then ⚯ on another, ties a string · click a string to cut it · ✎ labels name areas of the board<br>
+  ◉ lifts a task into focus: sub-tasks, thoughts, and a red pin for what you're on right now
 </div>
 
 <div id="toast"></div>
+
+<div id="focus-veil"></div>
+<div id="focus-card">
+  <div id="fc-head">
+    <span id="fc-tag"></span>
+    <button id="fc-pin"><span class="dot"></span><span id="fc-pin-label">pin as current</span></button>
+    <button id="fc-close" title="back to the board">✕</button>
+  </div>
+  <div id="fc-title" contenteditable="true" spellcheck="false"></div>
+  <div id="fc-dates"></div>
+  <div id="fc-subs"></div>
+  <input id="fc-add-sub" placeholder="+ add a sub-task" maxlength="200" />
+  <div id="fc-notes" contenteditable="true" spellcheck="false"></div>
+</div>
 
 <script>
 'use strict';
@@ -801,7 +952,8 @@ function renderAllNotes() {
 function labelFor(n) {
   if (n.type === 'project') {
     const open = (n.tasks || []).filter(t => !t.done).length;
-    return { main: n.title || 'untitled', sub: open ? `${open} open` : 'all done ✓' };
+    const pin = (n.tasks || []).some(t => t.id === state.pinnedTask) ? '📌 ' : '';
+    return { main: n.title || 'untitled', sub: pin + (open ? `${open} open` : 'all done ✓') };
   }
   const first = (n.text || '').trim().split('\n')[0].slice(0, 42);
   return { main: first || '…', sub: 'thought' };
@@ -865,6 +1017,7 @@ function buildNote(n) {
     }
     const tids = new Set((n.tasks || []).map(t => t.id));
     state.links = state.links.filter(([a, b]) => !tids.has(a) && !tids.has(b));
+    if (tids.has(state.pinnedTask)) state.pinnedTask = null;
     state.notes = state.notes.filter(x => x.id !== n.id);
     el.remove();
     noteEls.delete(n.id);
@@ -1131,10 +1284,17 @@ function taskRow(n, list, t) {
     delBtn.addEventListener('click', () => {
       n.tasks = n.tasks.filter(x => x.id !== t.id);
       state.links = state.links.filter(([a, b]) => a !== t.id && b !== t.id);
+      if (state.pinnedTask === t.id) state.pinnedTask = null;
       save(); renderTasks(n, list); drawWires(); renderStats();
     });
 
-    acts.append(linkBtn, delBtn);
+    const focusBtn = document.createElement('button');
+    focusBtn.className = 'tact';
+    focusBtn.title = 'focus: sub-tasks & thoughts';
+    focusBtn.textContent = '◉';
+    focusBtn.addEventListener('click', () => openFocus(t.id, row.getBoundingClientRect()));
+
+    acts.append(focusBtn, linkBtn, delBtn);
 
     const mid = document.createElement('div');
     mid.className = 'tmid';
@@ -1149,7 +1309,26 @@ function taskRow(n, list, t) {
       mid.appendChild(dates);
     }
 
-    row.append(check, mid, acts);
+    row.append(check, mid);
+    if (state.pinnedTask === t.id) {
+      row.classList.add('current');
+      const dot = document.createElement('span');
+      dot.className = 'tpindot';
+      dot.title = 'working on this now';
+      row.appendChild(dot);
+    }
+    const subs = t.subs || [];
+    const bits = [];
+    if (subs.length) bits.push(`${subs.filter(s => s.done).length}/${subs.length}`);
+    if ((t.notes || '').trim()) bits.push('✎');
+    if (bits.length) {
+      const chip = document.createElement('span');
+      chip.className = 'tchip';
+      chip.textContent = bits.join(' ');
+      chip.title = 'has sub-tasks / thoughts — ◉ to open';
+      row.appendChild(chip);
+    }
+    row.appendChild(acts);
     return row;
 }
 
@@ -1363,6 +1542,141 @@ document.getElementById('idea-input').addEventListener('keydown', e => {
 
 document.getElementById('ideas-tab').addEventListener('click', () => {
   document.getElementById('ideas').classList.toggle('tucked');
+});
+
+/* ============================================================
+   FOCUS CARD (lift a task off the board)
+============================================================ */
+const veil = document.getElementById('focus-veil');
+const fcard = document.getElementById('focus-card');
+let focusTid = null;
+
+function openFocus(tid, fromRect) {
+  if (!findTask(tid)) return;
+  focusTid = tid;
+  renderFocus();
+  veil.classList.add('show');
+  fcard.classList.add('show');
+  if (fromRect) {
+    const dx = fromRect.left + fromRect.width / 2 - window.innerWidth / 2;
+    const dy = fromRect.top + fromRect.height / 2 - window.innerHeight / 2;
+    fcard.style.transition = 'none';
+    fcard.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(0.2)`;
+    fcard.style.opacity = '0';
+    fcard.getBoundingClientRect();  // flush so the lift animates from the row
+    fcard.style.transition = 'transform 0.38s cubic-bezier(0.22,1,0.36,1), opacity 0.3s';
+  }
+  fcard.style.transform = 'translate(-50%, -50%) scale(1)';
+  fcard.style.opacity = '1';
+}
+
+function closeFocus() {
+  if (!focusTid) return;
+  if (document.activeElement && fcard.contains(document.activeElement)) {
+    document.activeElement.blur();  // commit any in-progress edit
+  }
+  focusTid = null;
+  veil.classList.remove('show');
+  fcard.classList.remove('show');
+  fcard.style.opacity = '0';
+  renderAllNotes();
+}
+
+veil.addEventListener('click', closeFocus);
+document.getElementById('fc-close').addEventListener('click', closeFocus);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFocus(); });
+
+function renderFocus() {
+  const hit = findTask(focusTid);
+  if (!hit) return closeFocus();
+  const { note, task: t } = hit;
+  t.subs = t.subs || [];
+
+  const tag = document.getElementById('fc-tag');
+  tag.textContent = note.type === 'project' ? note.title : 'loose note';
+  tag.style.background = note.color;
+
+  const pinned = state.pinnedTask === t.id;
+  document.getElementById('fc-pin').classList.toggle('on', pinned);
+  document.getElementById('fc-pin-label').textContent = pinned ? 'working on it' : 'pin as current';
+
+  document.getElementById('fc-title').textContent = t.text;
+  document.getElementById('fc-dates').textContent = [
+    t.createdAt ? 'added ' + fmtD(t.createdAt) : null,
+    t.done && t.doneAt ? 'done ' + fmtD(t.doneAt) : null,
+  ].filter(Boolean).join('  ·  ');
+
+  const subsEl = document.getElementById('fc-subs');
+  subsEl.innerHTML = '';
+  for (const s of t.subs) {
+    const row = document.createElement('div');
+    row.className = 'sub' + (s.done ? ' done' : '');
+
+    const check = document.createElement('div');
+    check.className = 'tcheck';
+    check.textContent = s.done ? '✓' : '';
+    check.addEventListener('click', () => { s.done = !s.done; save(); renderFocus(); });
+
+    const txt = document.createElement('div');
+    txt.className = 'stext';
+    txt.contentEditable = 'true';
+    txt.spellcheck = false;
+    txt.textContent = s.text;
+    txt.addEventListener('blur', () => {
+      const v = txt.textContent.trim();
+      if (v && v !== s.text) { s.text = v; save(); }
+      else txt.textContent = s.text;
+    });
+    txt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); txt.blur(); } });
+
+    const del = document.createElement('button');
+    del.className = 'sdel';
+    del.title = 'remove sub-task';
+    del.textContent = '✕';
+    del.addEventListener('click', () => {
+      t.subs = t.subs.filter(x => x.id !== s.id);
+      save(); renderFocus();
+    });
+
+    row.append(check, txt, del);
+    subsEl.appendChild(row);
+  }
+
+  document.getElementById('fc-notes').innerText = t.notes || '';
+}
+
+document.getElementById('fc-add-sub').addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || !focusTid) return;
+  const v = e.target.value.trim();
+  if (!v) return;
+  const { task: t } = findTask(focusTid);
+  (t.subs = t.subs || []).push({ id: uid(), text: v, done: false });
+  e.target.value = '';
+  save(); renderFocus();
+});
+
+document.getElementById('fc-pin').addEventListener('click', () => {
+  if (!focusTid) return;
+  state.pinnedTask = state.pinnedTask === focusTid ? null : focusTid;
+  save(); renderFocus();
+});
+
+document.getElementById('fc-title').addEventListener('blur', e => {
+  if (!focusTid) return;
+  const { task: t } = findTask(focusTid);
+  const v = e.target.textContent.trim();
+  if (v && v !== t.text) { t.text = v; save(); }
+  else e.target.textContent = t.text;
+});
+document.getElementById('fc-title').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); e.target.blur(); }
+});
+
+document.getElementById('fc-notes').addEventListener('blur', e => {
+  if (!focusTid) return;
+  const { task: t } = findTask(focusTid);
+  t.notes = e.target.innerText;
+  save();
 });
 
 /* ============================================================

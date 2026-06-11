@@ -367,6 +367,8 @@
   }
   .tool-btn:hover { border-color: var(--accent); color: var(--accent); background: rgba(212,136,106,0.07); }
   .tool-btn.zb { padding: 6px 11px; min-width: 38px; }
+  .tool-btn.on { border-color: #9bb98a; color: #6f9f7d; }
+  .tool-btn.attention { border-color: var(--accent); color: var(--accent); animation: pulse 1.6s infinite; }
   #zoom-reset { min-width: 58px; }
   #stats {
     font-size: 12px;
@@ -534,6 +536,7 @@
   <button class="tool-btn zb" id="zoom-in" title="zoom in">+</button>
   <button class="tool-btn zb" id="export-data" title="download a backup of everything">⤓</button>
   <button class="tool-btn zb" id="import-data" title="restore from a backup file">⤒</button>
+  <button class="tool-btn zb" id="file-btn" title="auto-save to a file on disk">⛁</button>
   <div id="stats"></div>
 </header>
 
@@ -568,7 +571,11 @@ let maxZ = 10;
 let linkPending = null;   // task id waiting for its pair
 
 const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
-const save = () => localStorage.setItem(STORE_KEY, JSON.stringify(state));
+const save = () => {
+  state.savedAt = Date.now();
+  localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  fileSaveSoon();
+};
 const noteOf = id => state.notes.find(n => n.id === id);
 function findTask(tid) {
   for (const n of state.notes) {
@@ -1291,12 +1298,130 @@ document.getElementById('ideas-tab').addEventListener('click', () => {
 });
 
 /* ============================================================
+   FILE PERSISTENCE (auto-save to a JSON file on disk)
+   localStorage stays the fast cache; the file is the durable copy.
+============================================================ */
+let fileHandle = null;
+let pendingHandle = null;   // handle that needs a permission re-grant (after restart)
+let fileSaveT = null;
+const fileBtn = document.getElementById('file-btn');
+
+function idb() {
+  return new Promise((res, rej) => {
+    const req = indexedDB.open('canvas-file', 1);
+    req.onupgradeneeded = () => req.result.createObjectStore('kv');
+    req.onsuccess = () => res(req.result);
+    req.onerror = () => rej(req.error);
+  });
+}
+async function idbGet(k) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const r = db.transaction('kv').objectStore('kv').get(k);
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+}
+async function idbSet(k, v) {
+  const db = await idb();
+  return new Promise((res, rej) => {
+    const tx = db.transaction('kv', 'readwrite');
+    tx.objectStore('kv').put(v, k);
+    tx.oncomplete = res;
+    tx.onerror = () => rej(tx.error);
+  });
+}
+
+function setFileBtn(mode) {
+  fileBtn.classList.toggle('on', mode === 'on');
+  fileBtn.classList.toggle('attention', mode === 'reconnect');
+  fileBtn.title =
+    mode === 'on' ? `auto-saving to ${fileHandle.name} (click to choose a different file)` :
+    mode === 'reconnect' ? 'click to reconnect your data file' :
+    'auto-save to a file on disk';
+}
+
+function fileSaveSoon() {
+  if (!fileHandle) return;
+  clearTimeout(fileSaveT);
+  fileSaveT = setTimeout(writeFile, 600);
+}
+async function writeFile() {
+  try {
+    const w = await fileHandle.createWritable();
+    await w.write(JSON.stringify(state, null, 2));
+    await w.close();
+    setFileBtn('on');
+  } catch (e) {
+    setFileBtn('off');
+  }
+}
+
+// if the file on disk is newer than what we have, adopt it
+async function adoptNewer(h) {
+  try {
+    const f = await h.getFile();
+    const disk = JSON.parse(await f.text());
+    if (disk && Array.isArray(disk.notes) && (disk.savedAt || 0) > (state.savedAt || 0)) {
+      localStorage.setItem(STORE_KEY, JSON.stringify(disk));
+      location.reload();
+      return;
+    }
+  } catch (e) {}
+  setFileBtn('on');
+}
+
+async function linkFile() {
+  try {
+    const h = await window.showSaveFilePicker({
+      suggestedName: 'canvas-data.json',
+      types: [{ description: 'Canvas data', accept: { 'application/json': ['.json'] } }],
+    });
+    fileHandle = h;
+    await idbSet('handle', h);
+    await writeFile();
+    toast(`auto-saving to ${h.name} from now on`);
+  } catch (e) {} // picker cancelled
+}
+
+fileBtn.addEventListener('click', async () => {
+  if (pendingHandle) {
+    const h = pendingHandle;
+    if (await h.requestPermission({ mode: 'readwrite' }) === 'granted') {
+      pendingHandle = null;
+      fileHandle = h;
+      toast(`reconnected to ${h.name}`);
+      await adoptNewer(h);
+    }
+    return;
+  }
+  if (!window.showSaveFilePicker) { toast('this browser cannot auto-save to files'); return; }
+  await linkFile();
+});
+
+async function restoreFile() {
+  if (!window.showSaveFilePicker) return;
+  const h = await idbGet('handle').catch(() => null);
+  if (!h) return;
+  const perm = await h.queryPermission({ mode: 'readwrite' });
+  if (perm === 'granted') {
+    fileHandle = h;
+    await adoptNewer(h);
+  } else if (perm === 'prompt') {
+    pendingHandle = h;
+    setFileBtn('reconnect');
+    toast('click ⛁ to reconnect your data file');
+  }
+}
+
+/* ============================================================
    INIT
 ============================================================ */
-window.addEventListener('resize', applyPan);
+window.addEventListener('resize', applyView);
 renderAllNotes();
 renderIdeas();
 document.fonts.ready.then(drawWires);
+restoreFile();
 </script>
 </body>
 </html>

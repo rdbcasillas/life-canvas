@@ -1,0 +1,4 @@
+# board data and backups must never be committed
+canvas-data.json
+canvas-backup-*.json
+*.json

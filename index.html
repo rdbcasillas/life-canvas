@@ -253,6 +253,30 @@
   .ttext:focus { background: rgba(255,255,255,0.55); }
   .task.done .ttext { text-decoration: line-through; opacity: 0.5; }
 
+  .tmid { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .tdates {
+    font-family: 'Nunito', sans-serif;
+    font-size: 9.5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink-faint);
+    opacity: 0.85;
+    margin-top: -1px;
+  }
+  .task-more {
+    background: none; border: none;
+    align-self: flex-start;
+    font-family: 'Nunito', sans-serif;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    color: var(--ink-faint);
+    cursor: pointer;
+    padding: 3px 4px;
+    border-radius: 4px;
+  }
+  .task-more:hover { color: var(--ink-soft); background: rgba(255,255,255,0.4); }
+
   .task-acts { display: flex; gap: 0; opacity: 0; transition: opacity 0.15s; flex-shrink: 0; }
   .task:hover .task-acts { opacity: 1; }
   .tact {
@@ -867,7 +891,7 @@ function buildNote(n) {
       if (e.key !== 'Enter') return;
       const v = input.value.trim();
       if (!v) return;
-      n.tasks.push({ id: uid(), text: v, done: false });
+      n.tasks.push({ id: uid(), text: v, done: false, createdAt: Date.now() });
       input.value = '';
       save(); renderTasks(n, list); drawWires(); renderStats();
     });
@@ -1015,9 +1039,38 @@ function buildZone(n) {
   return el;
 }
 
+const doneExpanded = new Map();  // noteId -> show full history (not persisted)
+const DONE_VISIBLE = 3;
+
+const fmtD = ts => new Date(ts)
+  .toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }).toLowerCase();
+
 function renderTasks(n, list) {
   list.innerHTML = '';
-  for (const t of n.tasks) {
+  const open = n.tasks.filter(t => !t.done);
+  const done = n.tasks.filter(t => t.done)
+    .sort((a, b) => (b.doneAt || 0) - (a.doneAt || 0));
+  const expanded = doneExpanded.get(n.id);
+  const visible = [...open, ...(expanded ? done : done.slice(0, DONE_VISIBLE))];
+
+  for (const t of visible) list.appendChild(taskRow(n, list, t));
+
+  if (done.length > DONE_VISIBLE) {
+    const more = document.createElement('button');
+    more.className = 'task-more';
+    more.textContent = expanded
+      ? '▴ tuck older ones away'
+      : `▾ ${done.length - DONE_VISIBLE} more finished`;
+    more.addEventListener('click', () => {
+      doneExpanded.set(n.id, !expanded);
+      renderTasks(n, list);
+      drawWires();
+    });
+    list.appendChild(more);
+  }
+}
+
+function taskRow(n, list, t) {
     const row = document.createElement('div');
     row.className = 'task' + (t.done ? ' done' : '');
     row.dataset.tid = t.id;
@@ -1027,6 +1080,8 @@ function renderTasks(n, list) {
     check.textContent = t.done ? '✓' : '';
     check.addEventListener('click', () => {
       t.done = !t.done;
+      if (t.done) t.doneAt = Date.now();
+      else delete t.doneAt;
       save(); renderTasks(n, list); drawWires(); renderStats();
       if (t.done) toast('nice ✓');
     });
@@ -1080,9 +1135,22 @@ function renderTasks(n, list) {
     });
 
     acts.append(linkBtn, delBtn);
-    row.append(check, txt, acts);
-    list.appendChild(row);
-  }
+
+    const mid = document.createElement('div');
+    mid.className = 'tmid';
+    mid.appendChild(txt);
+    if (t.done && (t.createdAt || t.doneAt)) {
+      const dates = document.createElement('div');
+      dates.className = 'tdates';
+      dates.textContent = [
+        t.createdAt ? 'added ' + fmtD(t.createdAt) : null,
+        t.doneAt ? 'done ' + fmtD(t.doneAt) : null,
+      ].filter(Boolean).join('  ·  ');
+      mid.appendChild(dates);
+    }
+
+    row.append(check, mid, acts);
+    return row;
 }
 
 /* ============================================================

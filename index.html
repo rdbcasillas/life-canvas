@@ -532,6 +532,8 @@
   <button class="tool-btn zb" id="zoom-out" title="zoom out">−</button>
   <button class="tool-btn zb" id="zoom-reset" title="reset zoom">100%</button>
   <button class="tool-btn zb" id="zoom-in" title="zoom in">+</button>
+  <button class="tool-btn zb" id="export-data" title="download a backup of everything">⤓</button>
+  <button class="tool-btn zb" id="import-data" title="restore from a backup file">⤒</button>
   <div id="stats"></div>
 </header>
 
@@ -1184,6 +1186,39 @@ document.getElementById('add-zone').addEventListener('click', () => {
   const el = buildNote(n);
   board.appendChild(el);
   toast('double-click the label to rename it');
+});
+
+/* ============================================================
+   BACKUP / RESTORE
+============================================================ */
+document.getElementById('export-data').addEventListener('click', () => {
+  const data = JSON.stringify(state, null, 2);
+  const a = document.createElement('a');
+  a.href = 'data:application/json;charset=utf-8,' + encodeURIComponent(data);
+  a.download = 'canvas-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  if (navigator.clipboard) navigator.clipboard.writeText(data).catch(() => {});
+  toast('backup saved (also copied to clipboard)');
+});
+
+document.getElementById('import-data').addEventListener('click', () => {
+  const inp = document.createElement('input');
+  inp.type = 'file';
+  inp.accept = '.json,application/json';
+  inp.addEventListener('change', () => {
+    const f = inp.files[0];
+    if (!f) return;
+    f.text().then(txt => {
+      const s = JSON.parse(txt);
+      if (!s || !Array.isArray(s.notes)) throw new Error('bad backup');
+      state = s;
+      save();
+      location.reload();
+    }).catch(() => toast('that file does not look like a canvas backup'));
+  });
+  inp.click();
 });
 
 /* ============================================================

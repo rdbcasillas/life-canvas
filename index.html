@@ -715,6 +715,7 @@
 </div>
 
 <div id="toast"></div>
+<input type="file" id="import-file" accept=".json,application/json" hidden />
 
 <div id="focus-veil"></div>
 <div id="focus-card">
@@ -741,11 +742,12 @@ const PASTELS = ['#fff9b1', '#ffd5e1', '#d2f0db', '#cfe6ff', '#efe0ff', '#ffe7c7
 const BOARD_W = 6000, BOARD_H = 4000;
 const HOME = { x: 2400, y: 1600 };  // where new notes appear
 
+const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+
 let state = load();
 let maxZ = 10;
 let linkPending = null;   // task id waiting for its pair
 
-const uid = () => Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
 const save = () => {
   state.savedAt = Date.now();
   localStorage.setItem(STORE_KEY, JSON.stringify(state));
@@ -1458,21 +1460,19 @@ document.getElementById('export-data').addEventListener('click', () => {
 });
 
 document.getElementById('import-data').addEventListener('click', () => {
-  const inp = document.createElement('input');
-  inp.type = 'file';
-  inp.accept = '.json,application/json';
-  inp.addEventListener('change', () => {
-    const f = inp.files[0];
-    if (!f) return;
-    f.text().then(txt => {
-      const s = JSON.parse(txt);
-      if (!s || !Array.isArray(s.notes)) throw new Error('bad backup');
-      state = s;
-      save();
-      location.reload();
-    }).catch(() => toast('that file does not look like a canvas backup'));
-  });
-  inp.click();
+  document.getElementById('import-file').click();
+});
+document.getElementById('import-file').addEventListener('change', e => {
+  const f = e.target.files[0];
+  e.target.value = '';
+  if (!f) return;
+  f.text().then(txt => {
+    const s = JSON.parse(txt);
+    if (!s || !Array.isArray(s.notes)) throw new Error('bad backup');
+    state = s;
+    save();
+    location.reload();
+  }).catch(() => toast('that file does not look like a canvas backup'));
 });
 
 /* ============================================================

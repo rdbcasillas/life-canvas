@@ -757,6 +757,58 @@
     pointer-events: none;
   }
 
+  /* ---------- Help / guide ---------- */
+  #help-veil {
+    position: fixed; inset: 0; z-index: 80;
+    background: rgba(243, 237, 224, 0.6);
+    backdrop-filter: blur(4px) saturate(0.85);
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s;
+  }
+  #help-veil.show { opacity: 1; pointer-events: auto; }
+  #help-card {
+    position: fixed; z-index: 81;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%) scale(0.97);
+    width: min(560px, 90vw);
+    max-height: 84vh; overflow-y: auto;
+    background: #fffdf6;
+    border-radius: 12px;
+    box-shadow: 0 6px 16px rgba(90,75,50,0.18), 0 34px 90px rgba(90,75,50,0.38);
+    padding: 26px 30px 30px;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.3s, transform 0.3s;
+    font-family: 'Nunito', sans-serif;
+  }
+  #help-veil.show ~ #help-card { opacity: 1; pointer-events: auto; transform: translate(-50%, -50%) scale(1); }
+  #help-card h2 {
+    font-family: 'Patrick Hand', cursive;
+    font-size: 30px; font-weight: 400;
+    margin: 0 0 2px; color: var(--ink);
+  }
+  #help-card .help-sub { color: var(--ink-faint); font-size: 13px; font-weight: 700; margin-bottom: 18px; }
+  #help-card h3 {
+    font-size: 12px; font-weight: 800; text-transform: uppercase;
+    letter-spacing: 0.07em; color: var(--accent);
+    margin: 20px 0 8px;
+  }
+  .help-row { display: flex; align-items: baseline; gap: 12px; padding: 5px 0; line-height: 1.45; }
+  .help-row .hk {
+    flex-shrink: 0; width: 78px; text-align: center;
+    font-size: 14px; font-weight: 800; color: var(--ink);
+    background: rgba(212,136,106,0.1);
+    border: 1px solid rgba(212,136,106,0.3);
+    border-radius: 7px; padding: 4px 6px;
+  }
+  .help-row .hd { font-size: 13.5px; color: var(--ink-soft); font-weight: 600; }
+  .help-row .hd b { color: var(--ink); font-weight: 800; }
+  #help-close {
+    position: absolute; top: 16px; right: 18px;
+    background: none; border: none; cursor: pointer;
+    font-size: 22px; line-height: 1; color: var(--ink-faint);
+  }
+  #help-close:hover { color: var(--accent); }
+
   @media (max-width: 820px) {
     #ideas { width: 230px; }
     #hint { display: none; }
@@ -785,6 +837,7 @@
   <button class="tool-btn zb" id="export-data" title="download a backup of everything">⤓</button>
   <button class="tool-btn zb" id="import-data" title="restore from a backup file">⤒</button>
   <button class="tool-btn zb" id="file-btn" title="auto-save to a file on disk">⛁</button>
+  <button class="tool-btn zb" id="help-btn" title="what does everything do?">?</button>
   <div id="stats"></div>
 </header>
 
@@ -800,6 +853,39 @@
   drag the canvas to wander · scroll to zoom · drag notes to arrange · corner to resize<br>
   ⚯ on a task, then ⚯ on another, ties a string · click a string to cut it · ✎ labels name areas of the board<br>
   ◉ lifts a task into focus: sub-tasks, thoughts, and a red pin for what you're on right now
+</div>
+
+<div id="help-veil"></div>
+<div id="help-card">
+  <button id="help-close" title="close">✕</button>
+  <h2>the canvas — a quick tour ☕</h2>
+  <div class="help-sub">an infinite board for your projects, tasks, and stray thoughts</div>
+
+  <h3>put things on the board</h3>
+  <div class="help-row"><span class="hk">+ project</span><span class="hd">A post-it that holds a checklist of <b>tasks</b>. Click its title to rename it.</span></div>
+  <div class="help-row"><span class="hk">+ thought</span><span class="hd">A little oval thought-bubble for a stray idea — no checklist, just words.</span></div>
+  <div class="help-row"><span class="hk">✎ label</span><span class="hd">A big section heading to name an <b>area</b> of the board (e.g. "Work", "Home").</span></div>
+  <div class="help-row"><span class="hk">◐</span><span class="hd">On a note (hover it): cycle its <b>colour</b>. &nbsp; <b>✕</b> removes the note (click twice to confirm).</span></div>
+
+  <h3>move around</h3>
+  <div class="help-row"><span class="hk">drag</span><span class="hd">Drag empty canvas to <b>pan</b>; drag a note to move it; drag its bottom-right corner to <b>resize</b>.</span></div>
+  <div class="help-row"><span class="hk">scroll</span><span class="hd">Scroll/pinch to <b>zoom</b>. Zoom way out for a bird's-eye view with readable labels.</span></div>
+  <div class="help-row"><span class="hk">− 100% +</span><span class="hd">Zoom out, reset to 100%, zoom in.</span></div>
+  <div class="help-row"><span class="hk">⌂ center</span><span class="hd">Jump back to the middle of the board if you get lost.</span></div>
+
+  <h3>working with tasks</h3>
+  <div class="help-row"><span class="hk">◯ → ✓</span><span class="hd">Click the circle to <b>finish</b> a task. Done ones show their added &amp; done dates; only the latest few stay visible.</span></div>
+  <div class="help-row"><span class="hk">◉</span><span class="hd"><b>Focus</b> a task: dim everything else and add <b>sub-tasks</b>, thoughts, and a red pin for "what I'm on right now".</span></div>
+  <div class="help-row"><span class="hk">⚯</span><span class="hd">Tie a <b>string</b> between two related tasks — press ⚯ on one, then ⚯ on another. Click a string to cut it.</span></div>
+
+  <h3>tags &amp; lookup</h3>
+  <div class="help-row"><span class="hk">#hashtag</span><span class="hd">Type <b>#anything</b> in a task or thought and it becomes a tag chip.</span></div>
+  <div class="help-row"><span class="hk">＃ tags</span><span class="hd">Open the tag list. Click a tag to spotlight every task that has it; press <b>Esc</b> to clear.</span></div>
+
+  <h3>ideas &amp; saving</h3>
+  <div class="help-row"><span class="hk">IDEAS</span><span class="hd">The side pad (right edge) for quick sparks before they become projects.</span></div>
+  <div class="help-row"><span class="hk">⛁</span><span class="hd"><b>Auto-save to a file</b> on your disk — the durable copy that survives the browser clearing data.</span></div>
+  <div class="help-row"><span class="hk">⤓ &nbsp; ⤒</span><span class="hd"><b>Download</b> a backup of everything &nbsp;/&nbsp; <b>restore</b> from a backup file.</span></div>
 </div>
 
 <div id="tag-panel" class="hidden">
@@ -1141,6 +1227,17 @@ document.getElementById('tags-btn').addEventListener('click', () => {
 });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape' && activeTag) clearTagFilter();
+});
+
+/* help / guide overlay */
+const helpVeil = document.getElementById('help-veil');
+function openHelp() { helpVeil.classList.add('show'); }
+function closeHelp() { helpVeil.classList.remove('show'); }
+document.getElementById('help-btn').addEventListener('click', openHelp);
+document.getElementById('help-close').addEventListener('click', closeHelp);
+helpVeil.addEventListener('click', closeHelp);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && helpVeil.classList.contains('show')) closeHelp();
 });
 
 function labelFor(n) {

@@ -313,24 +313,112 @@
   .add-task input::placeholder { color: rgba(74,68,58,0.35); }
   .add-task input:focus { border-bottom-color: rgba(74,68,58,0.5); background: rgba(255,255,255,0.6); }
 
-  /* loose thought notes */
+  /* loose thought notes — soft thought-bubbles, not project rectangles */
+  .note.loose {
+    border-radius: 49% 51% 48% 52% / 58% 56% 44% 44%;
+    padding: 30px 34px 32px;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    box-shadow: 0 2px 5px rgba(90,75,50,0.13), 0 12px 26px rgba(90,75,50,0.14);
+  }
+  .note.loose:hover { box-shadow: 0 3px 7px rgba(90,75,50,0.18), 0 16px 32px rgba(90,75,50,0.2); }
+  .note.loose .note-head { margin-bottom: 4px; }
   .note.loose .loose-text {
-    flex: 1;
+    flex: none;
+    width: 100%;
+    max-height: 100%;
     font-family: 'Patrick Hand', cursive;
     font-size: 18px;
-    line-height: 1.45;
+    font-style: italic;
+    line-height: 1.4;
     outline: none;
     cursor: text;
     overflow-y: auto;
-    border-radius: 4px;
+    border-radius: 12px;
     overflow-wrap: break-word;
   }
-  .note.loose .loose-text:focus { background: rgba(255,255,255,0.35); }
+  .note.loose .loose-text:focus { background: rgba(255,255,255,0.3); }
   .note.loose .loose-text:empty::before {
-    content: 'something on your mind…';
+    content: 'a tiny thought…';
     color: rgba(74,68,58,0.32);
+    font-style: italic;
   }
-  .note.loose::before { transform: translateX(-50%) rotate(1.5deg); width: 60px; }
+  /* trailing comic-style thought dots, instead of tape */
+  .note.loose::before {
+    content: '';
+    top: auto; left: 16px; bottom: -12px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: inherit;
+    border: none;
+    transform: none;
+    box-shadow: 0 2px 4px rgba(90,75,50,0.12);
+  }
+  .note.loose::after {
+    content: '';
+    position: absolute;
+    left: 3px; bottom: -27px;
+    width: 9px; height: 9px;
+    border-radius: 50%;
+    background: inherit;
+    box-shadow: 0 2px 4px rgba(90,75,50,0.12);
+  }
+
+  /* hashtag chips inside task & thought text */
+  .ttext .tag, .loose-text .tag {
+    color: #b35d77;
+    font-weight: 700;
+    background: rgba(201,138,157,0.16);
+    border-radius: 4px;
+    padding: 0 3px;
+    white-space: nowrap;
+  }
+  .loose-text .tag { color: #946bb0; background: rgba(148,107,176,0.15); }
+
+  /* tag lookup panel */
+  #tag-panel {
+    position: fixed;
+    top: 64px; right: 18px;
+    width: 200px;
+    max-height: 60vh;
+    overflow-y: auto;
+    background: #fffdf6;
+    border: 1px solid rgba(90,75,50,0.18);
+    border-radius: 12px;
+    box-shadow: 0 10px 34px rgba(90,75,50,0.22);
+    padding: 12px 12px 14px;
+    z-index: 60;
+    font-family: 'Nunito', sans-serif;
+  }
+  #tag-panel.hidden { display: none; }
+  #tag-panel h4 {
+    margin: 0 0 8px; font-size: 12px; font-weight: 800;
+    letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--ink-soft);
+  }
+  .tagrow {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 8px; padding: 5px 8px; border-radius: 7px;
+    cursor: pointer; font-size: 14px; color: var(--ink);
+  }
+  .tagrow:hover { background: rgba(201,138,157,0.14); }
+  .tagrow.active { background: rgba(201,138,157,0.24); font-weight: 800; }
+  .tagrow .tn { color: #b35d77; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tagrow .tc { color: var(--ink-faint); font-size: 11px; font-weight: 700; flex-shrink: 0; }
+  #tag-panel .empty { color: var(--ink-faint); font-size: 12.5px; padding: 4px 8px; }
+  #tag-panel .clear-tag {
+    width: 100%; margin-top: 8px; padding: 6px;
+    background: none; border: 1px dashed rgba(90,75,50,0.3);
+    border-radius: 7px; cursor: pointer;
+    font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700;
+    color: var(--ink-soft);
+  }
+  #tag-panel .clear-tag:hover { background: rgba(255,255,255,0.6); }
+
+  .task.tag-hit { background: rgba(255,233,150,0.65); box-shadow: inset 0 0 0 1.5px rgba(201,138,157,0.45); }
+  .note.tag-dim { opacity: 0.16; }
+  .note.tag-glow { box-shadow: 0 0 0 3px rgba(201,138,157,0.5), 0 14px 32px rgba(90,75,50,0.22); }
 
   .resize-h {
     position: absolute;
@@ -689,6 +777,7 @@
   <button class="tool-btn" id="add-project">+ project</button>
   <button class="tool-btn" id="add-loose">+ thought</button>
   <button class="tool-btn" id="add-zone">✎ label</button>
+  <button class="tool-btn" id="tags-btn" title="look tasks up by tag">＃ tags</button>
   <button class="tool-btn" id="center-view">⌂ center</button>
   <button class="tool-btn zb" id="zoom-out" title="zoom out">−</button>
   <button class="tool-btn zb" id="zoom-reset" title="reset zoom">100%</button>
@@ -711,6 +800,11 @@
   drag the canvas to wander · scroll to zoom · drag notes to arrange · corner to resize<br>
   ⚯ on a task, then ⚯ on another, ties a string · click a string to cut it · ✎ labels name areas of the board<br>
   ◉ lifts a task into focus: sub-tasks, thoughts, and a red pin for what you're on right now
+</div>
+
+<div id="tag-panel" class="hidden">
+  <h4>tags on your board</h4>
+  <div id="tag-list"></div>
 </div>
 
 <div id="toast"></div>
@@ -948,7 +1042,106 @@ function renderAllNotes() {
   for (const n of state.notes) board.appendChild(buildNote(n));
   drawWires();
   renderStats();
+  if (activeTag) applyTagFilter(activeTag);
 }
+
+/* ============================================================
+   TAGS (#hashtag) — inline chips + lookup/filter
+============================================================ */
+const TAG_RE = /#[\p{L}\p{N}_-]+/gu;
+let activeTag = null;
+
+function escapeHtml(s) {
+  return s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
+}
+function renderTagged(text) {
+  return escapeHtml(text || '')
+    .replace(/\n/g, '<br>')
+    .replace(TAG_RE, m => `<span class="tag">${m}</span>`);
+}
+function tagsIn(text) {
+  return ((text || '').match(TAG_RE) || []).map(s => s.toLowerCase());
+}
+function collectTags() {
+  const m = new Map();
+  for (const n of state.notes) {
+    if (n.type === 'project') {
+      for (const t of (n.tasks || [])) for (const tag of tagsIn(t.text)) m.set(tag, (m.get(tag) || 0) + 1);
+    } else if (n.type === 'loose') {
+      for (const tag of tagsIn(n.text)) m.set(tag, (m.get(tag) || 0) + 1);
+    }
+  }
+  return m;
+}
+function applyTagFilter(tag) {
+  activeTag = tag;
+  for (const n of state.notes) {
+    if (n.type === 'label') continue;
+    const el = noteEls.get(n.id);
+    if (!el) continue;
+    let has = false;
+    if (n.type === 'project') {
+      el.querySelectorAll('.task').forEach(row => {
+        const t = (n.tasks || []).find(x => x.id === row.dataset.tid);
+        const hit = !!(t && tagsIn(t.text).includes(tag));
+        row.classList.toggle('tag-hit', hit);
+        if (hit) has = true;
+      });
+    } else if (n.type === 'loose') {
+      has = tagsIn(n.text).includes(tag);
+    }
+    el.classList.toggle('tag-dim', !has);
+    el.classList.toggle('tag-glow', has);
+  }
+  renderTagPanel();
+}
+function clearTagFilter() {
+  activeTag = null;
+  board.querySelectorAll('.tag-dim, .tag-glow').forEach(e => e.classList.remove('tag-dim', 'tag-glow'));
+  board.querySelectorAll('.tag-hit').forEach(e => e.classList.remove('tag-hit'));
+  renderTagPanel();
+}
+function renderTagPanel() {
+  const list = document.getElementById('tag-list');
+  const tags = [...collectTags().entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+  list.innerHTML = '';
+  if (!tags.length) {
+    const e = document.createElement('div');
+    e.className = 'empty';
+    e.textContent = 'no tags yet — add #something to a task or thought';
+    list.appendChild(e);
+    return;
+  }
+  for (const [tag, count] of tags) {
+    const row = document.createElement('div');
+    row.className = 'tagrow' + (tag === activeTag ? ' active' : '');
+    const tn = document.createElement('span');
+    tn.className = 'tn'; tn.textContent = tag;
+    const tc = document.createElement('span');
+    tc.className = 'tc'; tc.textContent = count;
+    row.append(tn, tc);
+    row.addEventListener('click', () => {
+      if (activeTag === tag) clearTagFilter();
+      else applyTagFilter(tag);
+    });
+    list.appendChild(row);
+  }
+  if (activeTag) {
+    const btn = document.createElement('button');
+    btn.className = 'clear-tag';
+    btn.textContent = '✕ clear filter';
+    btn.addEventListener('click', clearTagFilter);
+    list.appendChild(btn);
+  }
+}
+document.getElementById('tags-btn').addEventListener('click', () => {
+  const panel = document.getElementById('tag-panel');
+  const showing = panel.classList.toggle('hidden');
+  if (!showing) renderTagPanel();
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && activeTag) clearTagFilter();
+});
 
 function labelFor(n) {
   if (n.type === 'project') {
@@ -1056,8 +1249,13 @@ function buildNote(n) {
     text.className = 'loose-text';
     text.contentEditable = 'true';
     text.spellcheck = false;
-    text.innerText = n.text || '';
-    text.addEventListener('blur', () => { n.text = text.innerText; save(); });
+    text.innerHTML = renderTagged(n.text);
+    text.addEventListener('focus', () => { text.innerText = n.text || ''; });
+    text.addEventListener('blur', () => {
+      n.text = text.innerText;
+      save(); renderTagPanel();
+      text.innerHTML = renderTagged(n.text);
+    });
     el.appendChild(text);
   }
 
@@ -1208,6 +1406,7 @@ function renderTasks(n, list) {
   const visible = [...open, ...(expanded ? done : done.slice(0, DONE_VISIBLE))];
 
   for (const t of visible) list.appendChild(taskRow(n, list, t));
+  if (activeTag) requestAnimationFrame(() => applyTagFilter(activeTag));
 
   if (done.length > DONE_VISIBLE) {
     const more = document.createElement('button');
@@ -1244,11 +1443,12 @@ function taskRow(n, list, t) {
     txt.className = 'ttext';
     txt.contentEditable = 'true';
     txt.spellcheck = false;
-    txt.textContent = t.text;
+    txt.innerHTML = renderTagged(t.text);
+    txt.addEventListener('focus', () => { txt.textContent = t.text; });
     txt.addEventListener('blur', () => {
       const v = txt.textContent.trim();
-      if (v && v !== t.text) { t.text = v; save(); }
-      else txt.textContent = t.text;
+      if (v && v !== t.text) { t.text = v; save(); renderTagPanel(); }
+      txt.innerHTML = renderTagged(t.text);
     });
     txt.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); txt.blur(); } });
 

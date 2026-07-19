@@ -39,18 +39,44 @@ By default the board is saved to browser **localStorage** under `nexus-canvas-v1
 
 So there are two sturdier options in the toolbar:
 
-- **⛁ auto-save to a file** — pick a `.json` file on disk once, and every change writes through to it. This is the durable copy, and the one to set up on day one. Uses the File System Access API, so **Chrome or Edge only**; Firefox and Safari will tell you it's unavailable.
+- **⛁ auto-save to a file** — pick a `.json` file on disk once, and every change writes through to it. This is the durable copy, and the one to set up on day one. Uses the File System Access API, so **Chromium browsers only** — Chrome, Edge, Vivaldi, Brave, Arc. Firefox and Safari will tell you it's unavailable.
 - **⤓ / ⤒ backup and restore** — download a snapshot, or load one back. Works in every browser.
 
 If you're on Firefox or Safari, the board works fine — just lean on ⤓ backups instead of ⛁ auto-save.
 
-## Keeping it in front of you
+## Recommended: make it your new tab page
 
-The failure mode for a board like this is forgetting it exists. The cheapest fix is to make it your browser's new tab page, so you see it without having to remember anything.
+The failure mode for a board like this isn't a missing feature, it's forgetting the thing exists. A task tracker you have to *remember* to open has already lost.
 
-In **Vivaldi**: Settings → Tabs → New Tab Page → Custom URL, and paste the `file:///` path to `index.html`. Auto-save to disk keeps working from a `file://` page. Most Chromium browsers need an extension for this; Vivaldi has it built in.
+So the way I actually use it: **the canvas is my new tab page.** No reminders, no notifications, no discipline required — I see the board a few dozen times a day because it's in the way. Every new tab is a glance at what I said mattered.
 
-The board can then end up open in a lot of tabs at once, which is fine — tabs watch for each other's saves and refresh themselves, so a tab left open since the morning won't overwrite work you did somewhere else. If you're mid-sentence in a task when another tab saves, the refresh waits until you're done typing.
+### Vivaldi
+
+Vivaldi can point new tabs at a local file with no extension, which makes it the easiest browser for this.
+
+1. `⌘,` (or Vivaldi menu → Settings)
+2. **Tabs** in the sidebar → **New Tab Page**
+3. Pick **Specific Page**, and paste the full path to your copy:
+   ```
+   file:///Users/you/path/to/index.html
+   ```
+4. Open a new tab to check. Settings save as you go.
+
+Worth also setting **Settings → General → Startup → Specific Pages** to the same URL, so it's there when you first open the browser in the morning — not just on new tabs.
+
+If the sidebar doesn't match, the search box at the top of Settings finds it: type "new tab".
+
+### Other browsers
+
+Chrome, Edge, and Brave don't expose this natively — the new tab page is locked down and overriding it needs an extension ("Custom New Tab URL" or similar). Firefox is the same story. Vivaldi and Arc are the ones that let you just set it.
+
+If your browser rejects the `file://` URL, serve the folder locally instead — `python3 -m http.server 8420` from the repo directory, then use `http://localhost:8420/index.html`. Everything behaves like a normal web page, at the cost of a process that has to be running.
+
+### About all those tabs
+
+The board ends up open in a lot of tabs at once, which is fine and intended. Tabs watch for each other's saves and refresh themselves, so a tab left open since morning won't overwrite work done somewhere else. If you're mid-sentence in a task when another tab saves, the refresh waits until you stop typing. Each tab keeps its own pan and zoom, so a background tab won't yank your view around.
+
+Two things to expect: Chromium re-asks for permission to write your save file once per browser session, and panning or zooming counts as a change, so even a throwaway tab you scroll around in will touch the file.
 
 ## A note on the name
 

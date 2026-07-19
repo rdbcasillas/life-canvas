@@ -44,6 +44,14 @@ So there are two sturdier options in the toolbar:
 
 If you're on Firefox or Safari, the board works fine — just lean on ⤓ backups instead of ⛁ auto-save.
 
+## Keeping it in front of you
+
+The failure mode for a board like this is forgetting it exists. The cheapest fix is to make it your browser's new tab page, so you see it without having to remember anything.
+
+In **Vivaldi**: Settings → Tabs → New Tab Page → Custom URL, and paste the `file:///` path to `index.html`. Auto-save to disk keeps working from a `file://` page. Most Chromium browsers need an extension for this; Vivaldi has it built in.
+
+The board can then end up open in a lot of tabs at once, which is fine — tabs watch for each other's saves and refresh themselves, so a tab left open since the morning won't overwrite work you did somewhere else. If you're mid-sentence in a task when another tab saves, the refresh waits until you're done typing.
+
 ## A note on the name
 
 This is the fourth take on the same idea. Before the canvas there was **the garden** (projects as plants that grew as you finished tasks), **the study** (a first-person library room with wall boards), and **nebula** (a 3D space scene with project orbs). Each one is in the git history, and each was a complete rewrite looking for the right spatial metaphor.

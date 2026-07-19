@@ -2093,6 +2093,65 @@ async function restoreFile() {
 }
 
 /* ============================================================
+   CROSS-TAB SYNC
+   The canvas makes a good new-tab page, so it can end up open in a
+   dozen tabs at once. Each tab holds its own copy of state and save()
+   writes the whole thing back, so a tab left open since morning would
+   otherwise overwrite a day of work — in localStorage, and in the file
+   on disk too, since every tab restores the same handle.
+============================================================ */
+let heldUpdate = null;   // newer state that landed while this tab was mid-edit
+
+function isEditing() {
+  const el = document.activeElement;
+  return !!el && (el.isContentEditable || el.tagName === 'INPUT' || el.tagName === 'TEXTAREA');
+}
+
+function adoptState(next) {
+  // where this tab is looking is its own business — don't yank the view
+  next.pan = { ...pan };
+  next.zoom = zoom;
+  state = next;
+
+  renderAllNotes();   // also redraws wires, stats and any tag filter
+  renderIdeas();
+
+  if (focusTid) {
+    if (findTask(focusTid)) renderFocus();
+    else closeFocus();   // the task was finished or deleted in another tab
+  }
+}
+
+window.addEventListener('storage', e => {
+  if (e.key !== STORE_KEY || !e.newValue) return;
+  let next;
+  try { next = JSON.parse(e.newValue); } catch (_) { return; }
+  if (!next || !next.notes) return;
+  const seen = Math.max(state.savedAt || 0, (heldUpdate && heldUpdate.savedAt) || 0);
+  if ((next.savedAt || 0) <= seen) return;   // ours is newer
+
+  if (isEditing()) { heldUpdate = next; waitForIdle(); return; }   // don't rip the field away
+  adoptState(next);
+});
+
+/* Watch for the edit to end rather than listening for focusout: committing a
+   field re-renders its row, so the element is gone before focusout can bubble
+   and the event never reaches us. Polling doesn't care how it was torn down. */
+let idleT = null;
+function waitForIdle() {
+  if (idleT) return;
+  idleT = setInterval(() => {
+    if (heldUpdate && isEditing()) return;
+    clearInterval(idleT);
+    idleT = null;
+    if (!heldUpdate) return;
+    const next = heldUpdate;
+    heldUpdate = null;
+    adoptState(next);
+  }, 300);
+}
+
+/* ============================================================
    INIT
 ============================================================ */
 window.addEventListener('resize', applyView);
